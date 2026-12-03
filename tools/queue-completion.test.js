@@ -150,7 +150,7 @@ const api = vm.runInContext(
     createDefaultState, computeStats, claimNextItem, applyWorkResult, requeueProcessingItems,
     getOperationDelaySeconds, nextItem, stopQueue, setState, getState, pushLog,
     quotaBlockResetAt, isQuotaBlockActive, createQueue,
-    notifyCompletionOnce, captureCompletionShot, reportResult
+    notifyCompletionOnce, captureLinkShot, reportResult
   })`,
   sandbox
 );
@@ -369,80 +369,42 @@ function baseState(items) {
     assert.strictEqual(stats.total, 6);
   });
 
-  console.log("\n8) سلسلة سكرين شوت الانتهاء — لقطة + تنزيل فوري + تشخيص الفشل");
-  await checkAsync("الإشعار بعد آخر رابط ينزل لقطة واحدة باسم صحيح", async () => {
-    const state = baseState([makeItem("s1"), makeItem("s2")]);
-    const op1 = api.claimNextItem(state, "run-test");
-    api.applyWorkResult(state, "run-test", op1.operationId, "s1", {
-      outcome: "accepted",
-      gscPageStatus: "new_page",
-      reason: "ok"
-    });
-    const op2 = api.claimNextItem(state, "run-test");
-    api.applyWorkResult(state, "run-test", op2.operationId, "s2", {
-      outcome: "accepted",
-      gscPageStatus: "indexed_page",
-      reason: "ok"
-    });
-    assert.strictEqual(state.runState.status, "completed", "الحالة تكتمل بعد الرابط الأخير");
-    assert.ok(state.completionNotice, "إشعار الإكمال موجود");
-    await api.setState(state);
-    notificationsCreated.length = 0;
-    downloadsCreated.length = 0;
-    captureVisibleTabCalls = 0;
-    tabResponse = () => ({ success: true });
-    await api.notifyCompletionOnce(state.completionNotice.at, 0);
-    assert.strictEqual(notificationsCreated.length, 1, "إشعار واحد");
-    assert.strictEqual(downloadsCreated.length, 1, "تنزيل واحد بالضبط");
-    assert.match(
-      downloadsCreated[0].filename,
-      /^indexflow-last-page-\d{4}-\d{2}-\d{2}-\d{6}\.jpg$/,
-      "اسم الملف indexflow-last-page-*.jpg"
-    );
-    assert.strictEqual(downloadsCreated[0].saveAs, false, "تنزيل مباشر بدون نافذة حفظ");
-    assert.ok(captureVisibleTabCalls >= 1, "التقاط الصورة تم فعلاً");
-    const after = await api.getState();
-    assert.ok(after.completionShot && after.completionShot.at === state.completionNotice.at, "اللقطة اتحفظت في الحالة");
-    assert.ok(
-      after.logs.some((entry) => entry.level === "success" && entry.message.includes("تم تنزيل اللقطة")),
-      "سطر نجاح التنزيل في السجل"
-    );
-    assert.ok(
-      alarmsCreated.some((alarm) => alarm.name === `shot-${state.completionNotice.at}`),
-      "منبّه أمان اللقطة (shot-) مسجّل"
-    );
-  });
-  await checkAsync("التكرار مش بينزّل ملف تاني", async () => {
-    const after = await api.getState();
-    const beforeCount = downloadsCreated.length;
-    await api.notifyCompletionOnce(after.completionNotice.at, after.completionNotice.at);
-    assert.strictEqual(downloadsCreated.length, beforeCount, "من غير تنزيل إضافي");
-    assert.strictEqual(notificationsCreated.length, 1, "من غير إشعار إضافي");
-  });
-  await checkAsync("مفيش تبويب Search Console = تحذير واضح مش فشل صامت", async () => {
-    const state = baseState([makeItem("q1")]);
+  console.log("\n8) قاعدة اللقطة الوحيدة — واحدة بعد أول رابط فقط");
+  await checkAsync("إشعار الإكمال: إشعار بدون لقطة وبدون منبّه shot-", async () => {
+    const state = baseState([makeItem("n1")]);
     state.runState.status = "completed";
-    state.runState.gscTabId = void 0;
     state.completionNotice = { at: Date.now(), runId: "run-test", requested: 1, skipped: 0, errors: 0 };
     await api.setState(state);
     downloadsCreated.length = 0;
+    notificationsCreated.length = 0;
+    const alarmsBefore = alarmsCreated.length;
+    tabResponse = () => ({ success: true });
     await api.notifyCompletionOnce(state.completionNotice.at, 0);
-    assert.strictEqual(downloadsCreated.length, 0, "من غير تنزيل بلا تبويب");
-    const after = await api.getState();
+    assert.strictEqual(notificationsCreated.length, 1, "إشعار الانتهاء اتبعت");
+    assert.strictEqual(downloadsCreated.length, 0, "الإكمال مش بينزل لقطة تاني");
     assert.ok(
-      after.logs.some((entry) => entry.level === "warning" && entry.message.includes("مفيش تبويب Search Console")),
-      "تحذير مفيش تبويب في السجل"
+      !alarmsCreated.slice(alarmsBefore).some((alarm) => alarm.name.startsWith("shot-")),
+      "مفيش منبّه shot- جديد"
     );
   });
-  await checkAsync("إذن التنزيلات ناقص = رسالة تحديث الإضافة بدل الصمت", async () => {
-    const state = baseState([makeItem("d1")]);
-    state.runState.status = "completed";
-    state.completionNotice = { at: Date.now() + 7, runId: "run-test", requested: 1, skipped: 0, errors: 0 };
+  await checkAsync("إذن التنزيلات ناقص في مسار أول رابط = رسالة تحديث الإضافة", async () => {
+    const state = baseState([makeItem("m1")]);
+    const op = api.claimNextItem(state, "run-test");
     await api.setState(state);
     const savedDownloads = chromeStub.downloads;
     chromeStub.downloads = void 0;
+    tabResponse = () => ({ success: true });
     try {
-      await api.notifyCompletionOnce(state.completionNotice.at, 0);
+      const out = await api.reportResult(
+        {
+          runId: "run-test",
+          operationId: op.operationId,
+          itemId: "m1",
+          result: { outcome: "accepted", gscPageStatus: "new_page", reason: "ok" }
+        },
+        { tab: { id: 7 } }
+      );
+      assert.strictEqual(out.success, true, "التقرير اتقبل");
     } finally {
       chromeStub.downloads = savedDownloads;
     }
@@ -456,9 +418,22 @@ function baseState(items) {
       "الرسالة بتدل على زر التحديث"
     );
   });
+  await checkAsync("مفيش تبويب Search Console = تحذير واضح مش فشل صامت", async () => {
+    const state = await api.getState();
+    state.runState.gscTabId = void 0;
+    await api.setState(state);
+    downloadsCreated.length = 0;
+    await api.captureLinkShot("https://example.com/no-tab");
+    assert.strictEqual(downloadsCreated.length, 0, "من غير تنزيل بلا تبويب");
+    const after = await api.getState();
+    assert.ok(
+      after.logs.some((entry) => entry.level === "warning" && entry.message.includes("مفيش تبويب Search Console")),
+      "تحذير مفيش تبويب في السجل"
+    );
+  });
   tabResponse = null;
 
-  console.log("\n9) لقطة بعد كل رابط — تنزيل فوري من أول واحد");
+  console.log("\n9) لقطة الرابط الأول — تنزيل فوري ووحدة فقط لكل تشغيل");
   await checkAsync("الرابط الأول: لقطة بتنزل على طول بعد التقرير", async () => {
     const state = baseState([makeItem("l1"), makeItem("l2")]);
     const op1 = api.claimNextItem(state, "run-test");
@@ -488,12 +463,13 @@ function baseState(items) {
     assert.ok(!after.completionShot, "مفيش لقطة إكمال قبل ما الطابور يخلص");
     assert.strictEqual(notificationsCreated.length, 0, "مفيش إشعار إكمال بعد الرابط الأول");
   });
-  await checkAsync("الرابط الأخير: لقطة واحدة بس + اللقطة تمتلئ بنافذة الإكمال بدون تكرار", async () => {
+  await checkAsync("الرابط التاني: من غير لقطة تانية (القاعدة: واحدة بعد الأول فقط) والإكمال يشتغل عادي", async () => {
     const current = await api.getState();
     const op2 = api.claimNextItem(current, "run-test");
     assert.ok(op2 && op2.item.id === "l2", "الرابط الثاني اتطلب");
     await api.setState(current);
     const before = downloadsCreated.length;
+    const notificationsBefore = notificationsCreated.length;
     const out = await api.reportResult(
       {
         runId: "run-test",
@@ -504,14 +480,17 @@ function baseState(items) {
       { tab: { id: 7 } }
     );
     assert.strictEqual(out.success, true);
-    assert.strictEqual(downloadsCreated.length, before + 1, "لقطة واحدة إضافية للرابط الأخير (من غير تكرار مع الإكمال)");
+    assert.strictEqual(downloadsCreated.length, before, "مفيش لقطة تانية — اللقطة الوحيدة كانت بعد الرابط الأول");
     const after = await api.getState();
     assert.strictEqual(after.runState.status, "completed", "الطابور اكتمل");
     assert.ok(after.completionNotice, "إشعار الإكمال موجود");
-    assert.ok(after.completionShot && after.completionShot.at === after.completionNotice.at, "لقطة الإكمال امتلأت من لقطة الرابط الأخير");
-    assert.ok(notificationsCreated.length >= 1, "إشعار الانتهاء اتبعت");
-    const alarm = alarmsCreated.find((entry) => entry.name === `shot-${after.completionNotice.at}`);
-    assert.ok(alarm, "منبّه أمان اللقطة مسجّل");
+    assert.ok(!after.completionShot, "مفيش لقطة إكمال — اللقطة واحدة بعد الأول فقط");
+    assert.ok(notificationsCreated.length > notificationsBefore, "إشعار الانتهاء اتبعت");
+    assert.ok(
+      !alarmsCreated.some((alarm) => alarm.name.startsWith("shot-")),
+      "مفيش منبّه shot-"
+    );
+    assert.ok(out.shotUrl === "", "التقرير التاني مش بيطلب لقطة");
   });
   tabResponse = null;
 

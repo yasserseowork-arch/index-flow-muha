@@ -5435,11 +5435,13 @@ async function reportResult(message, sender) {
     pushLog(state, level, message.result.reason);
     if (state.runState.status === "completed") pushLog(state, "success", "اكتمل الطابور.");
     const shotItem = state.queue.find((candidate) => candidate.id === message.itemId);
+    const firstLinkDone = Boolean(state.runState.firstShotDone);
+    if (applied.accepted) state.runState.firstShotDone = true;
     return {
       success: true,
       continueRunning: applied.continueRunning,
       delaySeconds: getOperationDelaySeconds(message.result.outcome, state.settings.delaySeconds, state.settings.limitDelaySeconds),
-      shotUrl: shotItem ? shotItem.url : "",
+      shotUrl: applied.accepted && !firstLinkDone && shotItem ? shotItem.url : "",
       completionAt: state.completionNotice?.at ?? 0,
       completionNotified: state.completionNotifiedAt ?? 0
     };
@@ -5449,12 +5451,7 @@ async function reportResult(message, sender) {
   return out;
 }
 async function notifyCompletionOnce(at, notified) {
-  if (!at) return;
-  try {
-    void chrome.alarms.create(`shot-${at}`, { when: Date.now() + 9e4 });
-  } catch {
-  }
-  if (at === notified) return;
+  if (!at || at === notified) return;
   if (Date.now() - at > 10 * 60e3) return;
   let notice = null;
   await mutateState((draft) => {
@@ -5475,7 +5472,6 @@ async function notifyCompletionOnce(at, notified) {
     });
   } catch {
   }
-  await captureCompletionShot();
 }
 var captureShotInFlight = false;
 function makeShotStamp() {
@@ -5564,43 +5560,7 @@ async function captureLinkShot(sourceUrl) {
   try {
     const shot = await captureVisibleGscShot();
     if (!shot) return;
-    await mutateState((draft) => {
-      if (draft.completionNotice && !draft.completionShot) {
-        draft.completionShot = { at: draft.completionNotice.at, dataUrl: shot.dataUrl, url: shot.pageUrl, capturedAt: Date.now() };
-      }
-      return draft;
-    });
     await downloadShotFile(shot.dataUrl, sourceUrl);
-  } catch (error) {
-    try {
-      await appendLog("warning", `تعذر تنفيذ لقطة الشاشة: ${errorMessage(error)}`);
-    } catch {
-    }
-  } finally {
-    captureShotInFlight = false;
-  }
-}
-async function captureCompletionShot() {
-  if (captureShotInFlight) return;
-  captureShotInFlight = true;
-  try {
-    const state = await getState();
-    const notice = state.completionNotice;
-    if (!notice || !Number.isFinite(notice.at)) {
-      await appendLog("warning", "تعذر لقطة شاشة: مفيش بيانات إكمال مسجّلة للتشغيل الحالي.");
-      return;
-    }
-    if (state.completionShot && state.completionShot.at === notice.at) return;
-    const shot = await captureVisibleGscShot();
-    if (!shot) return;
-    await mutateState((draft) => {
-      if (draft.completionNotice && draft.completionNotice.at === notice.at) {
-        draft.completionShot = { at: notice.at, dataUrl: shot.dataUrl, url: shot.pageUrl, capturedAt: Date.now() };
-      }
-      return draft;
-    });
-    await appendLog("success", "التُقطت لقطة شاشة لصفحة آخر نتيجة وحُفظت مع إشعار الانتهاء — التبويب بقي على نفس الصفحة.");
-    await downloadShotFile(shot.dataUrl);
   } catch (error) {
     try {
       await appendLog("warning", `تعذر تنفيذ لقطة الشاشة: ${errorMessage(error)}`);
@@ -5617,9 +5577,6 @@ async function handleMessage(message, sender) {
       const noticeAt = snapshot.completionNotice?.at ?? 0;
       if (noticeAt && noticeAt !== (snapshot.completionNotifiedAt ?? 0)) {
         void notifyCompletionOnce(noticeAt, snapshot.completionNotifiedAt ?? 0).catch(() => void 0);
-      }
-      if (noticeAt && Date.now() - noticeAt <= 10 * 60e3 && !(snapshot.completionShot && snapshot.completionShot.at === noticeAt)) {
-        void captureCompletionShot().catch(() => void 0);
       }
       return { success: true, state: snapshot };
     }
@@ -5718,26 +5675,6 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.status === "complete" && isGscUrl(currentUrl)) void recoverRunAfterGscNavigation(tabId);
 });
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name.startsWith("shot-")) {
-    void (async () => {
-      try {
-        const at = Number(alarm.name.slice(5));
-        const state = await getState();
-        if (!state.completionNotice || state.completionNotice.at !== at) return;
-        if (state.completionShot && state.completionShot.at === at) {
-          void chrome.alarms.clear(alarm.name);
-          return;
-        }
-        if (Date.now() - at > 10 * 60e3) {
-          void chrome.alarms.clear(alarm.name);
-          return;
-        }
-        await captureCompletionShot();
-      } catch {
-      }
-    })();
-    return;
-  }
   if (alarm.name.startsWith("stop-")) {
     void settleStoppedRun(alarm.name.slice(5), "انتهت مهلة الإيقاف الآمن — تم إيقاف الطابور.").catch(() => void 0);
     return;
