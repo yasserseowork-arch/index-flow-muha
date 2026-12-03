@@ -210,6 +210,10 @@ var fallbackDictionary = {
   "runElapsed": "مدة التشغيل {time}",
   "copyUrl": "نسخ الرابط",
   "urlCopied": "تم نسخ الرابط",
+  "copyLinks": "نسخ الروابط",
+  "linksCopied": "تم نسخ {count} رابط — جاهزة للصق، كل رابط في سطر وفوقه سطر فارغ",
+  "noLinksToCopy": "مفيش روابط للنسخ",
+  "copyLinksFailed": "تعذر نسخ الروابط",
   "exportCsv": "تصدير CSV",
   "exportedCount": "تم تصدير {count} رابط في ملف CSV",
   "headerWaiting": "انتظار {time}",
@@ -298,10 +302,12 @@ var ui = {
   progressFill: element("progressFill"),
   queueTotalBadge: element("queueTotalBadge"),
   exportCsvButton: element("exportCsvButton"),
+  copyLinksButton: element("copyLinksButton"),
   quotaDialog: element("quotaDialog"),
   quotaDialogClose: element("quotaDialogClose"),
   completionDialog: element("completionDialog"),
   completionDialogClose: element("completionDialogClose"),
+  completionCopyLinks: element("completionCopyLinks"),
   completionShotWrap: element("completionShotWrap"),
   completionShotImage: element("completionShotImage"),
   completionShotCaption: element("completionShotCaption"),
@@ -409,6 +415,8 @@ function applyTranslations() {
   ui.toggleLogButton.title = t("logShow");
   ui.exportCsvButton.setAttribute("aria-label", t("exportCsv"));
   ui.exportCsvButton.title = t("exportCsv");
+  ui.copyLinksButton.setAttribute("aria-label", t("copyLinks"));
+  ui.copyLinksButton.title = t("copyLinks");
   ui.aboutButton.setAttribute("aria-label", t("aboutButton"));
   ui.aboutButton.title = t("aboutButton");
 }
@@ -627,15 +635,9 @@ function goBackOneStep() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function renderWizard() {
-  const stepChanged = lastRenderedWizardStep !== wizardStep;
   for (const panel of document.querySelectorAll("[data-wizard-step]")) {
     const isCurrent = Number(panel.dataset.wizardStep) === wizardStep;
     panel.hidden = !isCurrent;
-    panel.classList.remove("slide-forward", "slide-back");
-    if (isCurrent && stepChanged) {
-      void panel.offsetWidth;
-      panel.classList.add(wizardDirection === "forward" ? "slide-forward" : "slide-back");
-    }
   }
   for (const button of ui.wizardProgress.querySelectorAll(".wizard-step")) {
     const step = Number(button.dataset.step);
@@ -718,6 +720,7 @@ function renderControls() {
   ui.clearLogsButton.disabled = state.logs.length === 0 || disabled;
   ui.copyLogsButton.disabled = state.logs.length === 0;
   ui.exportCsvButton.disabled = state.stats.total === 0;
+  ui.copyLinksButton.disabled = state.stats.total === 0;
   if (state.runState.status === "running") {
     const current = state.queue.find((item) => item.status === "processing");
     ui.runHelper.textContent = current ? t("runInspecting", { url: current.url }) : t("runPreparing");
@@ -1098,6 +1101,48 @@ async function runAction(action) {
 function logText() {
   return state.logs.map((entry) => `[${new Date(entry.timestamp).toLocaleString(activeLanguage)}] ${entry.level.toUpperCase()}: ${entry.message}`).join("\n");
 }
+function collectLinksForCopy() {
+  const sent = state.queue.filter((item) => item.status === "request_sent").map((item) => item.url);
+  const source = sent.length > 0 ? sent : state.queue.map((item) => item.url);
+  return [...new Set(source)];
+}
+function fallbackCopyText(text) {
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.top = "-9999px";
+  area.style.opacity = "0";
+  document.body.append(area);
+  area.select();
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch {
+  }
+  area.remove();
+  return copied;
+}
+function formatLinksForCopy(links) {
+  return links.join("\n\n");
+}
+async function copyLinksList() {
+  const links = collectLinksForCopy();
+  if (links.length === 0) {
+    showToast(t("noLinksToCopy"), "error");
+    return;
+  }
+  const text = formatLinksForCopy(links);
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch {
+    copied = fallbackCopyText(text);
+  }
+  if (copied) showToast(t("linksCopied", { count: String(links.length) }));
+  else showToast(t("copyLinksFailed"), "error");
+}
 function exportCsv() {
   const items = filteredQueue();
   if (items.length === 0) return;
@@ -1294,6 +1339,8 @@ function bindEvents() {
     void send({ type: "CLEAR_LOGS" }).then((response) => applyResponse(response, t("activityCleared")));
   });
   ui.exportCsvButton.addEventListener("click", exportCsv);
+  ui.copyLinksButton.addEventListener("click", copyLinksList);
+  ui.completionCopyLinks.addEventListener("click", copyLinksList);
   ui.quotaDialogClose.addEventListener("click", () => ui.quotaDialog.close());
   ui.completionDialogClose.addEventListener("click", () => ui.completionDialog.close());
   ui.aboutButton.addEventListener("click", () => {

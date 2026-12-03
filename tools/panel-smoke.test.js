@@ -11,7 +11,7 @@ let VirtualConsole;
 try {
   ({ JSDOM, VirtualConsole } = require("jsdom"));
 } catch {
-  console.log("SKIP — jsdom مش مثبتة (npm install jsdom) — الاختبار اتخطى.");
+  console.log("SKIP — jsdom مش مثبتة — شغّل: cd tools && npm install — الاختبار اتخطى.");
   process.exit(0);
 }
 
@@ -54,6 +54,16 @@ function check(name, condition, detail) {
   if (!window.CSS) window.CSS = {};
   if (!window.CSS.escape) window.CSS.escape = (value) => String(value).replace(/[^\w-]/g, "\\$&");
   if (!window.Element.prototype.scrollIntoView) window.Element.prototype.scrollIntoView = function () {};
+  const copiedTexts = [];
+  Object.defineProperty(window.navigator, "clipboard", {
+    value: {
+      writeText(text) {
+        copiedTexts.push(text);
+        return Promise.resolve();
+      }
+    },
+    configurable: true
+  });
   if (typeof window.fetch !== "function") {
     const arJson = fs.readFileSync(path.join(root, "i18n", "ar.json"), "utf8");
     window.fetch = async () => ({ ok: true, json: async () => JSON.parse(arJson) });
@@ -130,6 +140,20 @@ function check(name, condition, detail) {
   const stop = doc.getElementById("stopButton");
   check("بدء معطّل أثناء التشغيل", start && start.disabled);
   check("إيقاف مفعّل أثناء التشغيل", stop && !stop.disabled);
+
+  console.log("\nزر نسخ الروابط:");
+  const copyLinks = doc.getElementById("copyLinksButton");
+  check("زر النسخ موجود في تفاصيل الروابط", Boolean(copyLinks));
+  check("زر النسخ في نافذة الانتهاء موجود", Boolean(doc.getElementById("completionCopyLinks")));
+  if (copyLinks) {
+    copyLinks.click();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    check("الدوسة بتنسخ روابط المرسلة إلى الحافظة", copiedTexts.length === 1 && copiedTexts[0].startsWith("https://"), JSON.stringify(copiedTexts));
+  } else {
+    check("الدوسة بتنسخ روابط المرسلة إلى الحافظة", false, "الزر ناقص");
+  }
+  const formatted = typeof window.formatLinksForCopy === "function" ? window.formatLinksForCopy(["https://a.com/x", "https://b.com/y"]) : "";
+  check("الصيغة: سطر فارغ بين كل رابط والتاني", formatted === "https://a.com/x\n\nhttps://b.com/y", JSON.stringify(formatted));
 
   await new Promise((resolve) => setTimeout(resolve, 200));
   check("مفيش أخطاء إضافية بعد الاستقرار", problems.length === 0, problems.join(" | "));
