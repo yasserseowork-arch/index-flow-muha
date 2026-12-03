@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title data-i18n="appTitle">الفهرسة الجماعية لروابط جوجل — IndexFlow</title>
+  <link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="side-panel.css">
 </head>
 <body>
@@ -224,6 +226,9 @@
           </div>
           <span class="count-badge" id="queueTotalBadge">0 رابط</span>
           <div class="mini-actions">
+            <button id="copyLinksButton" class="icon-button" type="button" aria-label="نسخ الروابط" title="نسخ الروابط">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            </button>
             <button id="exportCsvButton" class="icon-button" type="button" aria-label="تصدير CSV" title="تصدير CSV">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
             </button>
@@ -328,6 +333,7 @@
       <a id="completionShotDownload" class="button button-secondary completion-shot-download" download="indexflow-completion.jpg" data-i18n="completionShotDownload">تحميل اللقطة</a>
     </figure>
     <div class="dialog-actions">
+      <button id="completionCopyLinks" class="button button-secondary" type="button" data-i18n="copyLinks">نسخ الروابط</button>
       <button id="completionDialogClose" class="button button-primary" type="button" data-i18n="completionOk">تمام</button>
     </div>
   </dialog>
