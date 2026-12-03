@@ -150,7 +150,7 @@ const api = vm.runInContext(
     createDefaultState, computeStats, claimNextItem, applyWorkResult, requeueProcessingItems,
     getOperationDelaySeconds, nextItem, stopQueue, setState, getState, pushLog,
     quotaBlockResetAt, isQuotaBlockActive, createQueue,
-    notifyCompletionOnce, captureCompletionShot
+    notifyCompletionOnce, captureCompletionShot, reportResult
   })`,
   sandbox
 );
@@ -455,6 +455,63 @@ function baseState(items) {
       after.logs.some((entry) => entry.message.includes("chrome://extensions")),
       "الرسالة بتدل على زر التحديث"
     );
+  });
+  tabResponse = null;
+
+  console.log("\n9) لقطة بعد كل رابط — تنزيل فوري من أول واحد");
+  await checkAsync("الرابط الأول: لقطة بتنزل على طول بعد التقرير", async () => {
+    const state = baseState([makeItem("l1"), makeItem("l2")]);
+    const op1 = api.claimNextItem(state, "run-test");
+    await api.setState(state);
+    downloadsCreated.length = 0;
+    captureVisibleTabCalls = 0;
+    notificationsCreated.length = 0;
+    tabResponse = () => ({ success: true });
+    const out = await api.reportResult(
+      {
+        runId: "run-test",
+        operationId: op1.operationId,
+        itemId: "l1",
+        result: { outcome: "accepted", gscPageStatus: "new_page", reason: "ok" }
+      },
+      { tab: { id: 7 } }
+    );
+    assert.strictEqual(out.success, true, "التقرير اتقبل");
+    assert.strictEqual(downloadsCreated.length, 1, "لقطة واحدة نزلت فورًا بعد الرابط الأول");
+    assert.match(downloadsCreated[0].filename, /^indexflow-last-page-\d{4}-\d{2}-\d{2}-\d{6}\.jpg$/);
+    assert.ok(captureVisibleTabCalls >= 1, "التصوير تم فعلاً");
+    const after = await api.getState();
+    assert.ok(
+      after.logs.some((entry) => entry.level === "success" && entry.message.includes("تم تنزيل اللقطة") && entry.message.includes("https://example.com/l1")),
+      "السجل بذكر الرابط اللي اتصوّر"
+    );
+    assert.ok(!after.completionShot, "مفيش لقطة إكمال قبل ما الطابور يخلص");
+    assert.strictEqual(notificationsCreated.length, 0, "مفيش إشعار إكمال بعد الرابط الأول");
+  });
+  await checkAsync("الرابط الأخير: لقطة واحدة بس + اللقطة تمتلئ بنافذة الإكمال بدون تكرار", async () => {
+    const current = await api.getState();
+    const op2 = api.claimNextItem(current, "run-test");
+    assert.ok(op2 && op2.item.id === "l2", "الرابط الثاني اتطلب");
+    await api.setState(current);
+    const before = downloadsCreated.length;
+    const out = await api.reportResult(
+      {
+        runId: "run-test",
+        operationId: op2.operationId,
+        itemId: "l2",
+        result: { outcome: "accepted", gscPageStatus: "indexed_page", reason: "ok" }
+      },
+      { tab: { id: 7 } }
+    );
+    assert.strictEqual(out.success, true);
+    assert.strictEqual(downloadsCreated.length, before + 1, "لقطة واحدة إضافية للرابط الأخير (من غير تكرار مع الإكمال)");
+    const after = await api.getState();
+    assert.strictEqual(after.runState.status, "completed", "الطابور اكتمل");
+    assert.ok(after.completionNotice, "إشعار الإكمال موجود");
+    assert.ok(after.completionShot && after.completionShot.at === after.completionNotice.at, "لقطة الإكمال امتلأت من لقطة الرابط الأخير");
+    assert.ok(notificationsCreated.length >= 1, "إشعار الانتهاء اتبعت");
+    const alarm = alarmsCreated.find((entry) => entry.name === `shot-${after.completionNotice.at}`);
+    assert.ok(alarm, "منبّه أمان اللقطة مسجّل");
   });
   tabResponse = null;
 
