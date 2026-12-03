@@ -59,7 +59,7 @@ function computeStats(queue) {
 }
 
 // src/ui/side-panel.ts
-var PAGE_SIZE = 10;
+var PAGE_SIZE = 11;
 
 var isExtensionContext = typeof chrome !== "undefined" && Boolean(chrome.runtime?.id);
 var state = createDefaultState();

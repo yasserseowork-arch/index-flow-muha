@@ -5446,7 +5446,12 @@ async function reportResult(message, sender) {
   return out;
 }
 async function notifyCompletionOnce(at, notified) {
-  if (!at || at === notified) return;
+  if (!at) return;
+  try {
+    void chrome.alarms.create(`shot-${at}`, { when: Date.now() + 9e4 });
+  } catch {
+  }
+  if (at === notified) return;
   if (Date.now() - at > 10 * 60e3) return;
   let notice = null;
   await mutateState((draft) => {
@@ -5476,10 +5481,16 @@ async function captureCompletionShot() {
   try {
     const state = await getState();
     const notice = state.completionNotice;
-    if (!notice || !Number.isFinite(notice.at)) return;
+    if (!notice || !Number.isFinite(notice.at)) {
+      await appendLog("warning", "تعذر لقطة شاشة: مفيش بيانات إكمال مسجّلة للتشغيل الحالي.");
+      return;
+    }
     if (state.completionShot && state.completionShot.at === notice.at) return;
     const tabId = state.runState.gscTabId;
-    if (tabId === void 0) return;
+    if (tabId === void 0) {
+      await appendLog("warning", "تعذر لقطة شاشة: مفيش تبويب Search Console مسجّل — هتتعدّى تلقائيًا لو فتحت اللوحة خلال10 دقائق.");
+      return;
+    }
     let tab = null;
     try {
       tab = await chrome.tabs.get(tabId);
@@ -5539,16 +5550,25 @@ async function captureCompletionShot() {
     const now = new Date();
     const pad = (value) => String(value).padStart(2, "0");
     const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    if (!chrome.downloads?.download) {
+      await appendLog("warning", "إذن التنزيلات (downloads) مش مفعّل في الإضافة — افتح chrome://extensions واضغط زر التحديث 🔄 عشان اللقطة تتنزّل على طول. اللقطة نفسها محفوظة داخل الإضافة.");
+    } else {
+      try {
+        await chrome.downloads.download({
+          url: dataUrl,
+          filename: `indexflow-last-page-${stamp}.jpg`,
+          saveAs: false,
+          conflictAction: "uniquify"
+        });
+        await appendLog("success", `تم تنزيل اللقطة تلقائيًا إلى مجلد التنزيلات: indexflow-last-page-${stamp}.jpg`);
+      } catch (error) {
+        await appendLog("warning", `تم حفظ اللقطة داخل الإضافة لكن تعذر تنزيلها (${errorMessage(error)}) — نزّلها من زر «تحميل اللقطة» في إشعار الانتهاء.`);
+      }
+    }
+  } catch (error) {
     try {
-      await chrome.downloads.download({
-        url: dataUrl,
-        filename: `indexflow-last-page-${stamp}.jpg`,
-        saveAs: false,
-        conflictAction: "uniquify"
-      });
-      await appendLog("success", "تم تنزيل اللقطة تلقائيًا إلى مجلد التنزيلات.");
+      await appendLog("warning", `تعذر تنفيذ لقطة الشاشة: ${errorMessage(error)}`);
     } catch {
-      await appendLog("warning", "تم حفظ اللقطة داخل الإضافة لكن تعذر تنزيلها — نزّلها من زر «تحميل اللقطة» في إشعار الانتهاء.");
     }
   } finally {
     captureShotInFlight = false;
@@ -5662,6 +5682,26 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.status === "complete" && isGscUrl(currentUrl)) void recoverRunAfterGscNavigation(tabId);
 });
 chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name.startsWith("shot-")) {
+    void (async () => {
+      try {
+        const at = Number(alarm.name.slice(5));
+        const state = await getState();
+        if (!state.completionNotice || state.completionNotice.at !== at) return;
+        if (state.completionShot && state.completionShot.at === at) {
+          void chrome.alarms.clear(alarm.name);
+          return;
+        }
+        if (Date.now() - at > 10 * 60e3) {
+          void chrome.alarms.clear(alarm.name);
+          return;
+        }
+        await captureCompletionShot();
+      } catch {
+      }
+    })();
+    return;
+  }
   if (alarm.name.startsWith("stop-")) {
     void settleStoppedRun(alarm.name.slice(5), "انتهت مهلة الإيقاف الآمن — تم إيقاف الطابور.").catch(() => void 0);
     return;

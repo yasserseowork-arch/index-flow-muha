@@ -21,6 +21,9 @@ const app = src.slice(start, end);
 const storageData = {};
 const alarmsCreated = [];
 const tabMessages = [];
+const notificationsCreated = [];
+const downloadsCreated = [];
+let captureVisibleTabCalls = 0;
 let tabResponse = null;
 
 const chromeStub = {
@@ -65,6 +68,22 @@ const chromeStub = {
       tabMessages.push({ tabId, message });
       return typeof tabResponse === "function" ? tabResponse(tabId, message) : tabResponse;
     },
+    async get(tabId) {
+      return {
+        id: tabId,
+        windowId: 1,
+        url: "https://search.google.com/search-console/inspect/url?id=demo",
+        status: "complete"
+      };
+    },
+    async query() {
+      return [{ id: 7 }];
+    },
+    async update() {},
+    async captureVisibleTab() {
+      captureVisibleTabCalls += 1;
+      return "data:image/jpeg;base64,TESTSHOT";
+    },
     onRemoved: { addListener() {} },
     onUpdated: { addListener() {} }
   },
@@ -73,7 +92,17 @@ const chromeStub = {
     onStartup: { addListener() {} },
     onMessage: { addListener() {} }
   },
-  notifications: { async create() {} },
+  notifications: {
+    async create(id, options) {
+      notificationsCreated.push({ id, options });
+    }
+  },
+  downloads: {
+    async download(options) {
+      downloadsCreated.push(options);
+      return downloadsCreated.length;
+    }
+  },
   sidePanel: { async setPanelBehavior() {} },
   scripting: { async executeScript() {} },
   windows: { async update() {} }
@@ -120,7 +149,8 @@ const api = vm.runInContext(
   `({
     createDefaultState, computeStats, claimNextItem, applyWorkResult, requeueProcessingItems,
     getOperationDelaySeconds, nextItem, stopQueue, setState, getState, pushLog,
-    quotaBlockResetAt, isQuotaBlockActive, createQueue
+    quotaBlockResetAt, isQuotaBlockActive, createQueue,
+    notifyCompletionOnce, captureCompletionShot
   })`,
   sandbox
 );
@@ -338,6 +368,95 @@ function baseState(items) {
     );
     assert.strictEqual(stats.total, 6);
   });
+
+  console.log("\n8) سلسلة سكرين شوت الانتهاء — لقطة + تنزيل فوري + تشخيص الفشل");
+  await checkAsync("الإشعار بعد آخر رابط ينزل لقطة واحدة باسم صحيح", async () => {
+    const state = baseState([makeItem("s1"), makeItem("s2")]);
+    const op1 = api.claimNextItem(state, "run-test");
+    api.applyWorkResult(state, "run-test", op1.operationId, "s1", {
+      outcome: "accepted",
+      gscPageStatus: "new_page",
+      reason: "ok"
+    });
+    const op2 = api.claimNextItem(state, "run-test");
+    api.applyWorkResult(state, "run-test", op2.operationId, "s2", {
+      outcome: "accepted",
+      gscPageStatus: "indexed_page",
+      reason: "ok"
+    });
+    assert.strictEqual(state.runState.status, "completed", "الحالة تكتمل بعد الرابط الأخير");
+    assert.ok(state.completionNotice, "إشعار الإكمال موجود");
+    await api.setState(state);
+    notificationsCreated.length = 0;
+    downloadsCreated.length = 0;
+    captureVisibleTabCalls = 0;
+    tabResponse = () => ({ success: true });
+    await api.notifyCompletionOnce(state.completionNotice.at, 0);
+    assert.strictEqual(notificationsCreated.length, 1, "إشعار واحد");
+    assert.strictEqual(downloadsCreated.length, 1, "تنزيل واحد بالضبط");
+    assert.match(
+      downloadsCreated[0].filename,
+      /^indexflow-last-page-\d{4}-\d{2}-\d{2}-\d{6}\.jpg$/,
+      "اسم الملف indexflow-last-page-*.jpg"
+    );
+    assert.strictEqual(downloadsCreated[0].saveAs, false, "تنزيل مباشر بدون نافذة حفظ");
+    assert.ok(captureVisibleTabCalls >= 1, "التقاط الصورة تم فعلاً");
+    const after = await api.getState();
+    assert.ok(after.completionShot && after.completionShot.at === state.completionNotice.at, "اللقطة اتحفظت في الحالة");
+    assert.ok(
+      after.logs.some((entry) => entry.level === "success" && entry.message.includes("تم تنزيل اللقطة")),
+      "سطر نجاح التنزيل في السجل"
+    );
+    assert.ok(
+      alarmsCreated.some((alarm) => alarm.name === `shot-${state.completionNotice.at}`),
+      "منبّه أمان اللقطة (shot-) مسجّل"
+    );
+  });
+  await checkAsync("التكرار مش بينزّل ملف تاني", async () => {
+    const after = await api.getState();
+    const beforeCount = downloadsCreated.length;
+    await api.notifyCompletionOnce(after.completionNotice.at, after.completionNotice.at);
+    assert.strictEqual(downloadsCreated.length, beforeCount, "من غير تنزيل إضافي");
+    assert.strictEqual(notificationsCreated.length, 1, "من غير إشعار إضافي");
+  });
+  await checkAsync("مفيش تبويب Search Console = تحذير واضح مش فشل صامت", async () => {
+    const state = baseState([makeItem("q1")]);
+    state.runState.status = "completed";
+    state.runState.gscTabId = void 0;
+    state.completionNotice = { at: Date.now(), runId: "run-test", requested: 1, skipped: 0, errors: 0 };
+    await api.setState(state);
+    downloadsCreated.length = 0;
+    await api.notifyCompletionOnce(state.completionNotice.at, 0);
+    assert.strictEqual(downloadsCreated.length, 0, "من غير تنزيل بلا تبويب");
+    const after = await api.getState();
+    assert.ok(
+      after.logs.some((entry) => entry.level === "warning" && entry.message.includes("مفيش تبويب Search Console")),
+      "تحذير مفيش تبويب في السجل"
+    );
+  });
+  await checkAsync("إذن التنزيلات ناقص = رسالة تحديث الإضافة بدل الصمت", async () => {
+    const state = baseState([makeItem("d1")]);
+    state.runState.status = "completed";
+    state.completionNotice = { at: Date.now() + 7, runId: "run-test", requested: 1, skipped: 0, errors: 0 };
+    await api.setState(state);
+    const savedDownloads = chromeStub.downloads;
+    chromeStub.downloads = void 0;
+    try {
+      await api.notifyCompletionOnce(state.completionNotice.at, 0);
+    } finally {
+      chromeStub.downloads = savedDownloads;
+    }
+    const after = await api.getState();
+    assert.ok(
+      after.logs.some((entry) => entry.level === "warning" && entry.message.includes("إذن التنزيلات")),
+      "تحذير إذن التنزيلات في السجل"
+    );
+    assert.ok(
+      after.logs.some((entry) => entry.message.includes("chrome://extensions")),
+      "الرسالة بتدل على زر التحديث"
+    );
+  });
+  tabResponse = null;
 
   console.log(`\nالنتيجة: ${passed} نجح / ${failed} فشل`);
   process.exit(failed > 0 ? 1 : 0);
