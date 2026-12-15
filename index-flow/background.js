@@ -4261,20 +4261,22 @@ async function fetchAllSitemapUrls(rootUrl, fetchImpl = fetch) {
 var REDIRECT_CONCURRENCY = 8;
 var REDIRECT_TIMEOUT_MS = 1e4;
 async function resolveFinalUrl(rawUrl) {
+  const asGiven = normalizeUrl(rawUrl);
   const normalized = queueKey(rawUrl);
   if (!normalized) return { url: null, status: 0 };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REDIRECT_TIMEOUT_MS);
   const options = (method) => ({ method, redirect: "follow", cache: "no-store", credentials: "omit", signal: controller.signal });
   try {
-    let response = await fetch(normalized, options("HEAD"));
+    const target = asGiven ?? normalized;
+    let response = await fetch(target, options("HEAD"));
     if (!response.ok && (response.status === 405 || response.status === 501 || response.status === 403)) {
-      response = await fetch(normalized, options("GET"));
+      response = await fetch(target, options("GET"));
     }
-    const finalKey = queueKey(response.url || normalized) ?? normalized;
-    return { url: finalKey, status: response.status };
+    const finalUrl = normalizeUrl(response.url || target) ?? normalized;
+    return { url: finalUrl, status: response.status };
   } catch {
-    return { url: normalized, status: 0 };
+    return { url: asGiven ?? normalized, status: 0 };
   } finally {
     clearTimeout(timer);
   }
@@ -4296,7 +4298,7 @@ function summarizeRedirects(results, originals) {
   const deadCount = results.length - alive.length;
   let redirectCount = 0;
   for (let i = 0; i < results.length; i++) {
-    if (results[i].url && queueKey(originals[i]) !== results[i].url) redirectCount += 1;
+    if (results[i].url && queueKey(originals[i]) !== queueKey(results[i].url)) redirectCount += 1;
   }
   return { alive, deadCount, redirectCount };
 }
@@ -4547,10 +4549,10 @@ async function resetStorage() {
 
 // src/services/queue-service.ts
 function filterQueryTwins(urls, existingNormalized) {
-  const cleanSet = /* @__PURE__ */ new Set();
-  for (const existing of existingNormalized) cleanSet.add(stripQuery(existing));
-  for (const url of urls) if (url.indexOf("?") === -1) cleanSet.add(url);
-  return urls.filter((url) => !(url.indexOf("?") !== -1 && cleanSet.has(stripQuery(url))));
+  const keys = new Set();
+  for (const existing of existingNormalized) keys.add(queueKey(existing) ?? existing);
+  for (const url of urls) if (url.indexOf("?") === -1) keys.add(queueKey(url) ?? url);
+  return urls.filter((url) => url.indexOf("?") === -1 || !keys.has(queueKey(url)));
 }
 function getOperationDelaySeconds(outcome, configuredDelay, configuredLimitDelay = DEFAULT_LIMIT_DELAY_SECONDS) {
   if (outcome === "quota") return Math.max(MIN_OPERATION_DELAY_SECONDS, configuredLimitDelay);
@@ -4562,7 +4564,7 @@ function makeQueueItem(url, now) {
   if (!normalizedUrl) return null;
   return {
     id: `url-${crypto.randomUUID()}`,
-    url: normalizedUrl,
+    url: normalizeUrl(url) || normalizedUrl,
     normalizedUrl,
     status: "pending",
     gscPageStatus: "unknown",
@@ -5156,7 +5158,58 @@ async function recoverRunAfterGscNavigation(tabId) {
     recoveringNavigationTabs.delete(tabId);
   }
 }
-async function loadDirectUrls(urls) { const before=await getState(); if(before.runState.status==="running"||before.runState.status==="stopping") throw new Error("أوقف الطابور قبل تحميل دفعة روابط أخرى."); if (before.runState.gscTabId !== void 0) { try { await sendToTab(before.runState.gscTabId, { type: "STOP_RUN", runId: before.runState.runId }); } catch { } } const unique=[...new Set(urls.map(x=>String(x).trim()).filter(x=>/^https?:\/\//i.test(x)))]; const resolvedList=await resolveRedirectsBatch(unique); const summary=summarizeRedirects(resolvedList, unique); if (summary.redirectCount > 0 || summary.deadCount > 0) await appendLog("info", `تتبع التحويلات: ${summary.redirectCount} رابط حُدّث لوجهته النهائية، و${summary.deadCount} رابط ميت (404/410) تم استبعاده.`); const resolved=[...new Set(summary.alive.map(r=>r.url).filter(Boolean))]; return mutateState(state=>{ const filtered=filterQueryTwins(filterProcessedUrls(resolved,state.processedUrls), state.queue.map((i)=>i.normalizedUrl)); const existing=new Set(state.queue.map((i)=>i.normalizedUrl)); const fresh=filtered.filter((u)=>{const n=queueKey(u); return n!==null&&!existing.has(n);}); const additions=createQueue(fresh); const alreadyQueued=filtered.length-fresh.length; state.queue=state.queue.concat(additions); state.runState={status:state.queue.some((i)=>i.status==="pending")?"stopped":"completed",stopRequested:false}; state.discovery={sourceUrl:"direct-links",sitemapCount:0,discoveredCount:resolved.length,duplicateCount:(urls.length-unique.length)+alreadyQueued,historySkippedCount:resolved.length-filtered.length,invalidCount:urls.length-unique.length+summary.deadCount,queuedCount:additions.length,failures:[],loadedAt:Date.now()}; state.stats=computeStats(state.queue); pushLog(state,"success",`تم تحميل الروابط المباشرة: ${additions.length} جديد في الطابور (الإجمالي ${state.queue.length}).`); return state; }); }
+async function loadDirectUrls(urls) {
+  const before = await getState();
+  if (before.runState.status === "running" || before.runState.status === "stopping") throw new Error("أوقف الطابور قبل تحميل دفعة روابط أخرى.");
+  if (before.runState.gscTabId !== void 0) {
+    try {
+      await sendToTab(before.runState.gscTabId, { type: "STOP_RUN", runId: before.runState.runId });
+    } catch {
+    }
+  }
+  const unique = [...new Set(urls.map((x) => String(x).trim()).filter((x) => /^https?:\/\//i.test(x)))];
+  const resolvedList = await resolveRedirectsBatch(unique);
+  const summary = summarizeRedirects(resolvedList, unique);
+  if (summary.redirectCount > 0 || summary.deadCount > 0) await appendLog("info", `تتبع التحويلات: ${summary.redirectCount} رابط حُدّث لوجهته النهائية، و${summary.deadCount} رابط ميت (404/410) تم استبعاده.`);
+  const resolved = [...new Set(summary.alive.map((r) => r.url).filter(Boolean))];
+  return mutateState((state) => {
+    let refreshed = 0;
+    for (const raw of resolved) {
+      const key = queueKey(raw);
+      if (key === null) continue;
+      const nextUrl = normalizeUrl(raw) || raw;
+      const queued = state.queue.find((item) => item.normalizedUrl === key && item.status === "pending");
+      if (queued && queued.url !== nextUrl) {
+        queued.url = nextUrl;
+        refreshed += 1;
+      }
+      const history = state.processedUrls[key];
+      if (history && history.url !== nextUrl) {
+        history.url = nextUrl;
+        refreshed += 1;
+      }
+    }
+    if (refreshed > 0) pushLog(state, "info", `تم تحديث ${refreshed} رابط ليطابق النسخة اللي أنت ضافها — الشريط المائل وبغيره صفحة واحدة.`);
+    const filtered = filterQueryTwins(filterProcessedUrls(resolved, state.processedUrls), state.queue.map((i) => i.normalizedUrl));
+    const existing = new Set(state.queue.map((i) => i.normalizedUrl));
+    const fresh = [];
+    for (const u of filtered) {
+      const n = queueKey(u);
+      if (n === null || existing.has(n)) continue;
+      existing.add(n);
+      fresh.push(u);
+    }
+    const additions = createQueue(fresh);
+    const alreadyQueued = filtered.length - fresh.length;
+    if (alreadyQueued > 0) pushLog(state, "info", `تم تجاهل ${alreadyQueued} رابط مكرر: نفس صفحات الطابور — الرابط بالنهاية / وبغيره صفحة واحدة.`);
+    state.queue = state.queue.concat(additions);
+    state.runState = { status: state.queue.some((i) => i.status === "pending") ? "stopped" : "completed", stopRequested: false };
+    state.discovery = { sourceUrl: "direct-links", sitemapCount: 0, discoveredCount: resolved.length, duplicateCount: (urls.length - unique.length) + alreadyQueued, historySkippedCount: resolved.length - filtered.length, invalidCount: urls.length - unique.length + summary.deadCount, queuedCount: additions.length, failures: [], loadedAt: Date.now() };
+    state.stats = computeStats(state.queue);
+    pushLog(state, "success", `تم تحميل الروابط المباشرة: ${additions.length} جديد في الطابور (الإجمالي ${state.queue.length}).`);
+    return state;
+  });
+}
 async function loadSitemap(sitemapUrl) {
   const before = await getState();
   if (before.runState.status === "running" || before.runState.status === "stopping") {
@@ -5180,15 +5233,36 @@ async function loadSitemap(sitemapUrl) {
     if (state.runState.status === "running" || state.runState.status === "stopping") {
       throw new Error("بدأ الطابور أثناء تحميل خريطة الموقع. أوقفه ثم أعد تحميلها.");
     }
+    let refreshed = 0;
+    for (const raw of resolvedUrls) {
+      const key = queueKey(raw);
+      if (key === null) continue;
+      const nextUrl = normalizeUrl(raw) || raw;
+      const queued = state.queue.find((item) => item.normalizedUrl === key && item.status === "pending");
+      if (queued && queued.url !== nextUrl) {
+        queued.url = nextUrl;
+        refreshed += 1;
+      }
+      const history = state.processedUrls[key];
+      if (history && history.url !== nextUrl) {
+        history.url = nextUrl;
+        refreshed += 1;
+      }
+    }
+    if (refreshed > 0) pushLog(state, "info", `تم تحديث ${refreshed} رابط ليطابق النسخة اللي في خريطة الموقع — الشريط المائل وبغيره صفحة واحدة.`);
     const filteredUrls = filterQueryTwins(filterProcessedUrls(resolvedUrls, state.processedUrls), state.queue.map((item) => item.normalizedUrl));
     const historySkippedCount = resolvedUrls.length - filteredUrls.length;
     const existing = /* @__PURE__ */ new Set(state.queue.map((item) => item.normalizedUrl));
-    const fresh = filteredUrls.filter((url) => {
+    const fresh = [];
+    for (const url of filteredUrls) {
       const normalized = queueKey(url);
-      return normalized !== null && !existing.has(normalized);
-    });
+      if (normalized === null || existing.has(normalized)) continue;
+      existing.add(normalized);
+      fresh.push(url);
+    }
     const additions = createQueue(fresh);
     const alreadyQueued = filteredUrls.length - fresh.length;
+    if (alreadyQueued > 0) pushLog(state, "info", `تم تجاهل ${alreadyQueued} رابط مكرر: نفس صفحات الطابور — الرابط بالنهاية / وبغيره صفحة واحدة.`);
     state.queue = state.queue.concat(additions);
     state.settings.sitemapUrl = fetched.sourceUrl;
     state.runState = { status: state.queue.some((item) => item.status === "pending") ? "stopped" : "completed", stopRequested: false };

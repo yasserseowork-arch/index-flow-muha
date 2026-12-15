@@ -150,7 +150,7 @@ const api = vm.runInContext(
     createDefaultState, computeStats, claimNextItem, applyWorkResult, requeueProcessingItems,
     getOperationDelaySeconds, nextItem, stopQueue, setState, getState, pushLog,
     quotaBlockResetAt, isQuotaBlockActive, createQueue,
-    notifyCompletionOnce, captureLinkShot, reportResult
+    notifyCompletionOnce, captureLinkShot, reportResult, loadDirectUrls
   })`,
   sandbox
 );
@@ -493,6 +493,50 @@ function baseState(items) {
     assert.ok(out.shotUrl === "", "التقرير التاني مش بيطلب لقطة");
   });
   tabResponse = null;
+
+  console.log("\n10) الشرطة المائلة في نهاية الرابط — زي ما هي + صفحة واحدة بس");
+  check("createQueue بيخزن الرابط زي ما أضيفه (بالشرطة) والمفتاح بدونها", () => {
+    const items = api.createQueue(["https://a.com/page/", "https://b.com/x"]);
+    assert.strictEqual(items[0].url, "https://a.com/page/", "الرابط المخزّن بيفضل زي ما أضيف");
+    assert.strictEqual(items[0].normalizedUrl, "https://a.com/page", "مفتاح التمييز بدون شرطة");
+    assert.strictEqual(items[1].url, "https://b.com/x");
+  });
+  await checkAsync("رابطان نفس الصفحة (بالشرطة وبغيرها) = عنصر واحد بنسخة الشرطة", async () => {
+    await api.setState(api.createDefaultState());
+    await api.loadDirectUrls(["https://a.com/page/", "https://a.com/page"]);
+    const state = await api.getState();
+    const same = state.queue.filter((item) => item.normalizedUrl === "https://a.com/page");
+    assert.strictEqual(same.length, 1, "عنصر واحد فقط — مش رابطين مختلفين");
+    assert.strictEqual(same[0].url, "https://a.com/page/", "النسخة الأولى (بالشرطة) هي اللي اتحفظت");
+    assert.ok(
+      state.logs.some((entry) => entry.message.includes("مكرر") && entry.message.includes("صفحة واحدة")),
+      "رسالة توضيحية إنهم نفس الصفحة"
+    );
+  });
+  await checkAsync("إعادة إضافة رابط مخزّن بدون شرطة = الشرطة بترجع (آخر نسخة تنتصر)", async () => {
+    const seeded = api.createDefaultState();
+    seeded.queue = [
+      {
+        id: "old-1",
+        url: "https://a.com/page",
+        normalizedUrl: "https://a.com/page",
+        status: "pending",
+        gscPageStatus: "unknown",
+        attemptCount: 0,
+        createdAt: Date.now()
+      }
+    ];
+    seeded.stats = api.computeStats(seeded.queue);
+    await api.setState(seeded);
+    await api.loadDirectUrls(["https://a.com/page/"]);
+    const after = await api.getState();
+    assert.strictEqual(after.queue.length, 1, "من غير تكرار");
+    assert.strictEqual(after.queue[0].url, "https://a.com/page/", "الشرطة رجعت على الرابط");
+    assert.ok(
+      after.logs.some((entry) => entry.message.includes("تم تحديث 1 رابط")),
+      "سجل تحديث الرابط"
+    );
+  });
 
   console.log(`\nالنتيجة: ${passed} نجح / ${failed} فشل`);
   process.exit(failed > 0 ? 1 : 0);
