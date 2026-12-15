@@ -1,12 +1,10 @@
 "use strict";
 (() => {
-  // src/types/state.ts
+  // ── أنواع الحالة ──
   var MIN_OPERATION_DELAY_SECONDS = 10;
-  var DEFAULT_OPERATION_DELAY_SECONDS = 10;
   var SKIPPED_OPERATION_DELAY_SECONDS = 10;
-  var DEFAULT_LIMIT_DELAY_SECONDS = 30 * 60;
 
-  // src/utils/url.ts
+  // ── أدوات الروابط ──
   function getDomainKey(rawUrl) {
     try {
       return new URL(rawUrl).hostname.toLowerCase();
@@ -29,14 +27,14 @@
     }
   }
 
-  // src/services/queue-service.ts
+  // ── خدمة الطابور ──
   function shouldRequestForMode(mode, status) {
     if (mode === "both") return true;
     if (mode === "new_only") return status === "new_page";
     return status === "indexed_page";
   }
 
-  // src/content/content-script.ts
+  // ── محتوى السكربت ──
   var INSPECTION_TIMEOUT_MS = 5e4;
   var INPUT_ACQUIRE_TIMEOUT_MS = 15e3;
   var DIALOG_TIMEOUT_MS = 3e5;
@@ -244,6 +242,7 @@
     return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
   }
   function normalizeText(text) {
+    // eslint-disable-next-line no-misleading-character-class -- علامات التشكيل داخل المجموعة بالقصد لإزالتها
     return (text ?? "").replace(/[\u0640\u064B-\u065F\u0670]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
   }
   function includesAny(normalizedHaystack, needles) {
@@ -715,7 +714,7 @@
     return stripWww(itemHost) === stripWww(propertyHost) || itemHost.endsWith("." + stripWww(propertyHost));
   }
 
-  // src/content/property-switch.ts
+  // ── تبديل الخصائص ──
   var ACCESS_ERROR_NEEDLES = ["access to this property", "verify your ownership", "حق الوصول", "الوصول إلى هذه الخاصية", "التحقق من ملكيتك"];
   var UNVERIFIED_HEADER_RE = /^(not verified|unverified|غير مثبتة|غير مثبّتة|لم يتم التحقق|بدون تحقق)/i;
   var ADD_PROPERTY_RE = /add property|add a property|إضافة خاصية|إضافة property/i;

@@ -10,7 +10,7 @@ const assert = require("assert");
 const { webcrypto } = require("crypto");
 
 const src = fs.readFileSync(path.join(__dirname, "..", "index-flow", "background.js"), "utf8");
-const start = src.indexOf("// src/utils/url.ts");
+const start = src.indexOf("// ── كود التطبيق ──");
 const end = src.indexOf("chrome.runtime.onMessage.addListener");
 if (start === -1 || end === -1 || end <= start) {
   console.error("تعذر تحديد حدود كود التطبيق في background.js");

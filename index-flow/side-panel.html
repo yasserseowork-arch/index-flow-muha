@@ -163,6 +163,7 @@
         <div class="run-copy">
           <div class="run-heading-row">
             <span class="step-label light" data-i18n="runStep">04 · التشغيل</span>
+            <span id="runEta" class="count-badge elapsed-badge" hidden></span>
             <span id="runElapsed" class="count-badge elapsed-badge" hidden></span>
           </div>
           <h2 id="runTitle" data-i18n="runTitle">جاهز</h2>
@@ -226,6 +227,9 @@
           </div>
           <span class="count-badge" id="queueTotalBadge">0 رابط</span>
           <div class="mini-actions">
+            <button id="retryErrorsButton" class="icon-button" type="button" aria-label="إعادة محاولة الأخطاء" title="إعادة محاولة الأخطاء">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
             <button id="copyLinksButton" class="icon-button" type="button" aria-label="نسخ الروابط" title="نسخ الروابط">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
             </button>

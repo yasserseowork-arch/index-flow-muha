@@ -1,3 +1,4 @@
+/* eslint-disable */
 // node_modules/fast-xml-parser/src/util.js
 var nameStartChar = ":A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD";
 var nameChar = nameStartChar + "\\-.\\d\\u00B7\\u0300-\\u036F\\u203F-\\u2040";
@@ -4034,7 +4035,8 @@ var XMLValidator = {
   validate
 };
 
-// src/utils/url.ts
+/* eslint-enable */
+// ── كود التطبيق ──
 function normalizeUrl(rawUrl) {
   try {
     const url = new URL(rawUrl.trim());
@@ -4102,7 +4104,7 @@ function isGscPropertyUrl(rawUrl, domain) {
   }
 }
 
-// src/services/sitemap-service.ts
+// ── خدمة خرائط الموقع ──
 var FETCH_TIMEOUT_MS = 2e4;
 var CONCURRENCY = 4;
 var parser = new XMLParser({
@@ -4178,7 +4180,7 @@ async function fetchDocument(url, fetchImpl) {
     if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
     return parseSitemapXml(await responseText(response));
   } catch (error) {
-    if (controller.signal.aborted) throw new Error(`انتهت المهلة بعد ${FETCH_TIMEOUT_MS / 1e3} ثانية.`);
+    if (controller.signal.aborted) throw new Error(`انتهت المهلة بعد ${FETCH_TIMEOUT_MS / 1e3} ثانية.`, { cause: error });
     throw error;
   } finally {
     clearTimeout(timeout);
@@ -4303,7 +4305,7 @@ function summarizeRedirects(results, originals) {
   return { alive, deadCount, redirectCount };
 }
 
-// src/types/state.ts
+// ── أنواع الحالة ──
 var SCHEMA_VERSION = 5;
 var STORAGE_KEY = "gscBulkIndexer.state";
 var LOG_LIMIT = 200;
@@ -4368,7 +4370,7 @@ function computeStats(queue) {
   return stats;
 }
 
-// src/services/storage-service.ts
+// ── طبقة التخزين ──
 var LEGACY_KEYS = [
   "urlsToProcess",
   "doneCount",
@@ -4518,6 +4520,52 @@ async function setState(state) {
     for (const key of sorted.slice(0, processedKeys.length - PROCESSED_URLS_CAP)) delete state.processedUrls[key];
   }
   await chrome.storage.local.set({ [STORAGE_KEY]: state });
+  void updateActionBadge();
+}
+async function updateActionBadge() {
+  try {
+    const state = await getState();
+    const remaining = state.stats.pending + state.stats.processing;
+    const running = state.runState.status === "running";
+    if (remaining > 0) {
+      await chrome.action.setBadgeText({ text: remaining > 999 ? "999+" : String(remaining) });
+      await chrome.action.setBadgeBackgroundColor({ color: running ? "#16a36a" : "#0d8bd9" });
+      await chrome.action.setTitle({ title: `IndexFlow — ${remaining} رابط في الانتظار${running ? " · قيد التشغيل" : ""}` });
+    } else {
+      await chrome.action.setBadgeText({ text: "" });
+      await chrome.action.setTitle({ title: "IndexFlow — الفهرسة الجماعية" });
+    }
+  } catch {
+  }
+}
+async function retryErrors() {
+  return mutateState((state) => {
+    if (state.runState.status === "running" || state.runState.status === "stopping") {
+      throw new Error("أوقف الطابور أولًا قبل إعادة محاولة الأخطاء.");
+    }
+    let count = 0;
+    for (const item of state.queue) {
+      if (item.status !== "error") continue;
+      item.status = "pending";
+      item.gscPageStatus = "unknown";
+      item.outcome = void 0;
+      item.startedAt = void 0;
+      item.finishedAt = void 0;
+      item.runId = void 0;
+      item.operationId = void 0;
+      item.attemptCount = 0;
+      count += 1;
+    }
+    if (count > 0) {
+      state.stats = computeStats(state.queue);
+      pushLog(state, "info", `أُعيد ${count} رابط فاشل إلى الطابور للمحاولة مرة أخرى.`);
+      if (state.runState.status === "completed" || state.runState.status === "idle") {
+        state.runState.status = "stopped";
+        state.runState.stopRequested = false;
+      }
+    }
+    return { count };
+  });
 }
 async function mutateState(mutator) {
   let output;
@@ -4547,7 +4595,7 @@ async function resetStorage() {
   return state;
 }
 
-// src/services/queue-service.ts
+// ── خدمة الطابور ──
 function filterQueryTwins(urls, existingNormalized) {
   const keys = new Set();
   for (const existing of existingNormalized) keys.add(queueKey(existing) ?? existing);
@@ -4822,12 +4870,12 @@ function requeueProcessingItems(state) {
   return count;
 }
 
-// src/types/messages.ts
+// ── رسائل الاتصال ──
 function isExtensionMessage(value) {
   return typeof value === "object" && value !== null && "type" in value && typeof value.type === "string";
 }
 
-// src/background/background.ts
+// ── منطق الخلفية ──
 var GSC_URL_FRAGMENT = "search.google.com";
 var recoveringNavigationTabs = /* @__PURE__ */ new Set();
 var reopenCooldownUntil = /* @__PURE__ */ new Map();
@@ -5039,7 +5087,6 @@ async function hardRevive(state) {
   try {
     tab = await chrome.tabs.get(tabId);
   } catch {
-    tab = null;
   }
   if (!tab) {
     const propertyUrl = buildGscPropertyUrl(state.settings.sitemapUrl || state.queue.find((candidate) => candidate.status === "pending")?.url || "");
@@ -5357,7 +5404,7 @@ async function startQueue() {
       draft.runState.stoppedAt = Date.now();
       pushLog(draft, "error", `تعذر بدء أتمتة Search Console: ${errorMessage(error)}`);
     });
-    throw new Error("تعذر بدء الأتمتة في تبويب Search Console. أعد تحميل التبويب وحاول مجددًا.");
+    throw new Error("تعذر بدء الأتمتة في تبويب Search Console. أعد تحميل التبويب وحاول مجددًا.", { cause: error });
   }
 }
 async function settleStoppedRun(runId, message) {
@@ -5560,7 +5607,7 @@ async function captureVisibleGscShot() {
     await appendLog("warning", "تعذر لقطة شاشة: مفيش تبويب Search Console مسجّل — هتتعدّى تلقائيًا لو فتحت اللوحة خلال10 دقائق.");
     return null;
   }
-  let tab = null;
+  let tab;
   try {
     tab = await chrome.tabs.get(tabId);
   } catch {
@@ -5666,6 +5713,10 @@ async function handleMessage(message, sender) {
       return { success: true, state: await stopQueue() };
     case "RESET_ALL":
       return { success: true, state: await resetAll() };
+    case "RETRY_ERRORS": {
+      const retried = await retryErrors();
+      return { success: true, count: retried.count, state: await getState() };
+    }
     case "RESET_SOURCE":
       return { success: true, state: await resetSource() };
     case "CLEAR_LOGS":

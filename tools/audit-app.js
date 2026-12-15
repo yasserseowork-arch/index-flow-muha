@@ -157,7 +157,7 @@ function stripStringsAndComments(src) {
 
 function extractAppSource(file, source) {
   if (file === "background.js") {
-    const start = source.indexOf("// src/utils/url.ts");
+    const start = source.indexOf("// ── كود التطبيق ──");
     const end = source.indexOf("chrome.runtime.onMessage.addListener");
     if (start === -1 || end === -1 || end <= start) {
       throw new Error("تعذر تحديد حدود كود التطبيق في background.js");

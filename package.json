@@ -1,0 +1,28 @@
+{
+  "name": "indexflow",
+  "version": "1.22.0",
+  "description": "IndexFlow — طلب فهرسة جماعي لروابطك داخل Google Search Console",
+  "scripts": {
+    "check": "node --check index-flow/background.js && node --check index-flow/content-script.js && node --check index-flow/side-panel.js",
+    "lint": "eslint index-flow tools",
+    "audit": "node tools/audit-app.js",
+    "test": "node tools/queue-completion.test.js && node tools/panel-smoke.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yasserseowork-arch/index-flow-muha.git"
+  },
+  "keywords": [],
+  "author": "Muhammed Yasser",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/yasserseowork-arch/index-flow-muha/issues"
+  },
+  "homepage": "https://github.com/yasserseowork-arch/index-flow-muha#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  },
+  "private": true
+}

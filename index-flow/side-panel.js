@@ -1,4 +1,4 @@
-// src/types/state.ts
+// ── حالة اللوحة ──
 var SCHEMA_VERSION = 5;
 var STORAGE_KEY = "gscBulkIndexer.state";
 var DEFAULT_OPERATION_DELAY_SECONDS = 10;
@@ -58,7 +58,7 @@ function computeStats(queue) {
   return stats;
 }
 
-// src/ui/side-panel.ts
+// ── واجهة اللوحة الجانبية ──
 var PAGE_SIZE = 11;
 
 var isExtensionContext = typeof chrome !== "undefined" && Boolean(chrome.runtime?.id);
@@ -208,6 +208,10 @@ var fallbackDictionary = {
   "directSuccessTitle": "الروابط جاهزة",
   "directLinksMeta": "روابط مضافة مباشرة — بدون فحص خريطة موقع",
   "runElapsed": "مدة التشغيل {time}",
+  "runEta": "متوقع الانتهاء: {time}",
+  "retryErrors": "إعادة محاولة الأخطاء",
+  "errorsRetried": "تمت إعادة {count} رابط فاشل إلى الطابور",
+  "noErrorsToRetry": "مفيش روابط فاشلة تُعاد",
   "copyUrl": "نسخ الرابط",
   "urlCopied": "تم نسخ الرابط",
   "copyLinks": "نسخ الروابط",
@@ -239,8 +243,6 @@ var fallbackDictionary = {
 var activeLanguage = "ar";
 var languageReady = false;
 var wizardStep = 1;
-var wizardDirection = "forward";
-var lastRenderedWizardStep = 0;
 var conversionStatus = "idle";
 var conversionSource = "sitemap";
 var conversionError = "";
@@ -261,6 +263,7 @@ var ui = {
   headerStatusText: element("headerStatusText"),
   headerQueueCount: element("headerQueueCount"),
   runElapsed: element("runElapsed"),
+  runEta: element("runEta"),
   sitemapForm: element("sitemapForm"),
   directUrls: element("directUrls"),
   directFile: element("directFile"),
@@ -303,6 +306,7 @@ var ui = {
   queueTotalBadge: element("queueTotalBadge"),
   exportCsvButton: element("exportCsvButton"),
   copyLinksButton: element("copyLinksButton"),
+  retryErrorsButton: element("retryErrorsButton"),
   quotaDialog: element("quotaDialog"),
   quotaDialogClose: element("quotaDialogClose"),
   completionDialog: element("completionDialog"),
@@ -417,6 +421,8 @@ function applyTranslations() {
   ui.exportCsvButton.title = t("exportCsv");
   ui.copyLinksButton.setAttribute("aria-label", t("copyLinks"));
   ui.copyLinksButton.title = t("copyLinks");
+  ui.retryErrorsButton.setAttribute("aria-label", t("retryErrors"));
+  ui.retryErrorsButton.title = t("retryErrors");
   ui.aboutButton.setAttribute("aria-label", t("aboutButton"));
   ui.aboutButton.title = t("aboutButton");
 }
@@ -578,11 +584,24 @@ function renderWaitProgress() {
   ui.waitProgressBar.setAttribute("aria-valuetext", countdown);
   ui.waitNextAt.textContent = t("nextOperationAt", { time: formatTime(wait.until) });
 }
+function formatEtaMinutes(minutes) {
+  if (minutes < 60) return `${minutes} دقيقة`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest > 0 ? `${hours} ساعة و${rest} دقيقة` : `${hours} ساعة`;
+}
 function renderRunElapsed() {
   const runState = state.runState;
   const active = (runState.status === "running" || runState.status === "stopping") && Number.isFinite(runState.startedAt);
   ui.runElapsed.hidden = !active;
   if (active) ui.runElapsed.textContent = t("runElapsed", { time: formatClockDuration(Date.now() - runState.startedAt) });
+  const remaining = state.stats.pending + state.stats.processing;
+  const showEta = runState.status === "running" && remaining > 0;
+  ui.runEta.hidden = !showEta;
+  if (showEta) {
+    const minutes = Math.max(1, Math.round(remaining * (state.settings.delaySeconds + 25) / 60));
+    ui.runEta.textContent = t("runEta", { time: formatEtaMinutes(minutes) });
+  }
 }
 function renderHeader() {
   ui.runTitle.textContent = runStatusLabel(state.runState.status);
@@ -596,7 +615,6 @@ function setWizardStep(step) {
   if (step < 1 || step > 4) return;
   if (step === 2 && conversionStatus === "idle") return;
   if (step >= 3 && !state.discovery) return;
-  wizardDirection = step > wizardStep ? "forward" : "back";
   wizardStep = step;
   renderWizard();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -606,7 +624,6 @@ async function backToSourceStep() {
     showToast(t("stopBeforeSourceReset"), "error");
     return;
   }
-  wizardDirection = "back";
   wizardStep = 1;
   conversionStatus = "idle";
   conversionError = "";
@@ -629,7 +646,6 @@ function goBackOneStep() {
     return;
   }
   if (conversionStatus === "idle" && state.discovery) conversionStatus = "success";
-  wizardDirection = "back";
   wizardStep = wizardStep - 1;
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -647,7 +663,6 @@ function renderWizard() {
     if (step === wizardStep) button.setAttribute("aria-current", "step");
     else button.removeAttribute("aria-current");
   }
-  lastRenderedWizardStep = wizardStep;
   ui.wizardBackButton.hidden = wizardStep === 1;
   const hasSitemapValue = Boolean(ui.sitemapUrl.value.trim());
   const hasDirectValue = parseDirectLinks(ui.directUrls.value).length > 0;
@@ -721,6 +736,7 @@ function renderControls() {
   ui.copyLogsButton.disabled = state.logs.length === 0;
   ui.exportCsvButton.disabled = state.stats.total === 0;
   ui.copyLinksButton.disabled = state.stats.total === 0;
+  ui.retryErrorsButton.disabled = state.stats.errors === 0 || running || disabled;
   if (state.runState.status === "running") {
     const current = state.queue.find((item) => item.status === "processing");
     ui.runHelper.textContent = current ? t("runInspecting", { url: current.url }) : t("runPreparing");
@@ -977,7 +993,6 @@ async function loadDirect() {
   conversionError = "";
   conversionSource = "direct";
   conversionStatus = "loading";
-  wizardDirection = "forward";
   wizardStep = 2;
   setBusy("load");
   render();
@@ -1055,7 +1070,6 @@ async function handleLoadSitemap() {
   conversionError = "";
   conversionSource = "sitemap";
   conversionStatus = "loading";
-  wizardDirection = "forward";
   wizardStep = 2;
   setBusy("load");
   render();
@@ -1133,7 +1147,7 @@ async function copyLinksList() {
     return;
   }
   const text = formatLinksForCopy(links);
-  let copied = false;
+  let copied;
   try {
     await navigator.clipboard.writeText(text);
     copied = true;
@@ -1281,8 +1295,6 @@ function bindEvents() {
         ui.directFileName.textContent = "";
         queuePage = 1;
         wizardStep = 1;
-        wizardDirection = "back";
-        lastRenderedWizardStep = 0;
         conversionStatus = "idle";
         conversionError = "";
         render();
@@ -1339,6 +1351,11 @@ function bindEvents() {
     void send({ type: "CLEAR_LOGS" }).then((response) => applyResponse(response, t("activityCleared")));
   });
   ui.exportCsvButton.addEventListener("click", exportCsv);
+  ui.retryErrorsButton.addEventListener("click", () => {
+    void send({ type: "RETRY_ERRORS" }).then((response) =>
+      applyResponse(response, response.count > 0 ? t("errorsRetried", { count: String(response.count) }) : t("noErrorsToRetry"))
+    );
+  });
   ui.copyLinksButton.addEventListener("click", copyLinksList);
   ui.completionCopyLinks.addEventListener("click", copyLinksList);
   ui.quotaDialogClose.addEventListener("click", () => ui.quotaDialog.close());
