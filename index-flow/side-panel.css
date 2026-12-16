@@ -608,3 +608,49 @@ html[dir="rtl"] .nav-arrow { transform: scaleX(-1); }
 .summary-header span { font-size: 11px; }
 .metric-chip { font-size: 10.5px; }
 .empty-state span { font-size: 10px; }
+
+/* ===== v1.23.0 — حركات الواجهة (خفيفة واحترافية) ===== */
+@media (prefers-reduced-motion: no-preference) {
+  /* دخول ناعم لخطوة المعالج الحالية (ونهاية transform: none عشان مكسرش position: fixed) */
+  [data-wizard-step]:not([hidden]) { animation: step-enter .34s cubic-bezier(.22, .61, .36, 1) both; }
+  @keyframes step-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  section.control-card[data-wizard-step]:not([hidden]) { animation-delay: 0s; }
+  section.dashboard[data-wizard-step]:not([hidden]) { animation-delay: .06s; }
+  section.queue-card[data-wizard-step]:not([hidden]) { animation-delay: .12s; }
+  section.log-card[data-wizard-step]:not([hidden]) { animation-delay: .18s; }
+
+  /* أزرار: ارتفاع خفيف عند المرور + ضغط حازم عند النقر */
+  .button { transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease, color .16s ease; }
+  .button:hover:not(:disabled) { transform: translateY(-1px); }
+  .button:active:not(:disabled) { transform: translateY(0) scale(.97); }
+  .button-primary:hover:not(:disabled) { box-shadow: 0 6px 16px -8px rgba(13, 95, 146, .55); }
+
+  /* أيقونات صغيرة */
+  .icon-button { transition: transform .16s ease, color .16s ease, background-color .16s ease, border-color .16s ease; }
+  .icon-button:hover:not(:disabled) { transform: translateY(-1px); }
+  .icon-button:active:not(:disabled) { transform: scale(.92); }
+
+  /* التوست: يطلع من تحت بدل ما يظهر فجأة */
+  .toast { transform: translate(-50%, 14px); transition: opacity .22s ease, transform .3s cubic-bezier(.22, .61, .36, 1); }
+  .toast.visible { transform: translate(-50%, 0); }
+
+  /* لوحة الروابط الإضافية: تنفتح بحركة + علامة + تدور */
+  .add-more-panel:not([hidden]) { animation: panel-enter .26s cubic-bezier(.22, .61, .36, 1) both; }
+  @keyframes panel-enter { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .add-more-toggle svg { transition: transform .2s ease; }
+  .add-more-toggle[aria-expanded="true"] svg { transform: rotate(45deg); }
+
+  /* شريط التقدم: لمعة متحركة أثناء الانتظار */
+  .wait-progress-track span { background-image: linear-gradient(90deg, #0d5f92, #3f86b8, #7db7dd, #3f86b8, #0d5f92); background-size: 200% 100%; animation: bar-shimmer 1.6s linear infinite; }
+  @keyframes bar-shimmer { to { background-position: -200% 0; } }
+  .wait-progress[data-reason="quota"] .wait-progress-track span { background-image: linear-gradient(90deg, #f4b54a, #ffd58a, #ffe9c2, #ffd58a, #f4b54a); }
+  .wait-progress[data-reason="skipped"] .wait-progress-track span { background-image: linear-gradient(90deg, #9ca9ba, #cbd4df, #e4ebf3, #cbd4df, #9ca9ba); }
+
+  /* خطوات المعالج: نبضة خفيفة للخطوة الحالية */
+  .wizard-step { transition: color .18s ease, background-color .18s ease; }
+  .wizard-step.active strong { animation: soft-pop .3s ease; }
+  @keyframes soft-pop { 50% { transform: scale(1.06); } }
+
+  /* حقول الإدخال: توهج focus ناعم */
+  textarea, input[type="url"], input[type="search"], input[type="number"] { transition: border-color .18s ease, box-shadow .18s ease; }
+}

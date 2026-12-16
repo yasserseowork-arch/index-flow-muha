@@ -212,6 +212,12 @@ var fallbackDictionary = {
   "retryErrors": "إعادة محاولة الأخطاء",
   "errorsRetried": "تمت إعادة {count} رابط فاشل إلى الطابور",
   "noErrorsToRetry": "مفيش روابط فاشلة تُعاد",
+  "addMoreLinks": "إضافة روابط إضافية",
+  "extraLinksHint": "نسيت رابط؟ الصقه هنا — هيتضاف للطابور الحالي من غير ما اللي موجود يتأثر.",
+  "extraLinksPlaceholder": "https://example.com/page-3\nhttps://example.com/page-4",
+  "confirmExtraLinks": "إضافة للطابور",
+  "extraLinksAdded": "تمت إضافة {count} رابط للطابور",
+  "extraLinksNone": "مفيش روابط جديدة — كلها موجودة أو مش صالحة",
   "copyUrl": "نسخ الرابط",
   "urlCopied": "تم نسخ الرابط",
   "copyLinks": "نسخ الروابط",
@@ -278,6 +284,12 @@ var ui = {
   conversionBody: element("conversionBody"),
   retryConversionButton: element("retryConversionButton"),
   discoverySummary: element("discoverySummary"),
+  addMoreWrap: element("addMoreWrap"),
+  addMoreLinksButton: element("addMoreLinksButton"),
+  addMorePanel: element("addMorePanel"),
+  extraLinksInput: element("extraLinksInput"),
+  confirmExtraLinksButton: element("confirmExtraLinksButton"),
+  cancelExtraLinksButton: element("cancelExtraLinksButton"),
   discoveryHeadline: element("discoveryHeadline"),
   discoveryMeta: element("discoveryMeta"),
   discoveryMetrics: element("discoveryMetrics"),
@@ -692,14 +704,20 @@ function renderConversion() {
 }
 function renderDiscovery() {
   const discovery = state.discovery;
-  ui.discoverySummary.hidden = !discovery || conversionStatus !== "success";
+  const showSummary = Boolean(discovery) && conversionStatus === "success";
+  ui.discoverySummary.hidden = !showSummary;
+  ui.addMoreWrap.hidden = !showSummary;
+  if (!showSummary) {
+    ui.addMorePanel.hidden = true;
+    ui.addMoreLinksButton.setAttribute("aria-expanded", "false");
+  }
   if (!discovery) return;
-  ui.discoveryHeadline.textContent = t("sitemapReadyCount", { count: discovery.queuedCount.toLocaleString(activeLanguage) });
+  ui.discoveryHeadline.textContent = t("sitemapReadyCount", { count: state.stats.total.toLocaleString(activeLanguage) });
   ui.discoveryMeta.textContent = discovery.sourceUrl === "direct-links" ? t("directLinksMeta") : t("documentsScanned", { count: discovery.sitemapCount.toLocaleString(activeLanguage) });
   ui.discoveryMetrics.replaceChildren();
   const metrics = [
     ["found", discovery.discoveredCount],
-    ["queued", discovery.queuedCount],
+    ["queued", state.stats.total],
     ["history", discovery.historySkippedCount],
     ["duplicates", discovery.duplicateCount]
   ];
@@ -737,6 +755,8 @@ function renderControls() {
   ui.exportCsvButton.disabled = state.stats.total === 0;
   ui.copyLinksButton.disabled = state.stats.total === 0;
   ui.retryErrorsButton.disabled = state.stats.errors === 0 || running || disabled;
+  ui.addMoreLinksButton.disabled = disabled;
+  ui.confirmExtraLinksButton.disabled = disabled;
   if (state.runState.status === "running") {
     const current = state.queue.find((item) => item.status === "processing");
     ui.runHelper.textContent = current ? t("runInspecting", { url: current.url }) : t("runPreparing");
@@ -1010,6 +1030,29 @@ async function loadDirect() {
     conversionStatus = "error";
     conversionError = message;
     showToast(message, "error");
+  } finally {
+    setBusy(null);
+    render();
+  }
+}
+async function addExtraLinks() {
+  if (busyAction === "addMore") return;
+  const urls = parseDirectLinks(ui.extraLinksInput.value);
+  if (urls.length === 0) {
+    showToast(t("noDirectUrlsFound"), "error");
+    return;
+  }
+  const beforeTotal = state.stats.total;
+  setBusy("addMore");
+  try {
+    const response = await send({ type: "LOAD_DIRECT_URLS", urls });
+    const added = Math.max(0, (response.state?.stats?.total ?? beforeTotal) - beforeTotal);
+    await applyResponse(response, added > 0 ? t("extraLinksAdded", { count: added.toLocaleString(activeLanguage) }) : t("extraLinksNone"));
+    if (added > 0) ui.extraLinksInput.value = "";
+    ui.addMorePanel.hidden = true;
+    ui.addMoreLinksButton.setAttribute("aria-expanded", "false");
+  } catch (error) {
+    showToast(error instanceof Error ? error.message : String(error), "error");
   } finally {
     setBusy(null);
     render();
@@ -1357,6 +1400,23 @@ function bindEvents() {
     );
   });
   ui.copyLinksButton.addEventListener("click", copyLinksList);
+  ui.addMoreLinksButton.addEventListener("click", () => {
+    const willOpen = ui.addMorePanel.hidden;
+    ui.addMorePanel.hidden = !willOpen;
+    ui.addMoreLinksButton.setAttribute("aria-expanded", String(willOpen));
+    if (willOpen) ui.extraLinksInput.focus();
+  });
+  ui.cancelExtraLinksButton.addEventListener("click", () => {
+    ui.addMorePanel.hidden = true;
+    ui.addMoreLinksButton.setAttribute("aria-expanded", "false");
+  });
+  ui.confirmExtraLinksButton.addEventListener("click", () => void addExtraLinks());
+  ui.extraLinksInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      void addExtraLinks();
+    }
+  });
   ui.completionCopyLinks.addEventListener("click", copyLinksList);
   ui.quotaDialogClose.addEventListener("click", () => ui.quotaDialog.close());
   ui.completionDialogClose.addEventListener("click", () => ui.completionDialog.close());

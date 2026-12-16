@@ -92,6 +92,20 @@
           <div class="metric-chips" id="discoveryMetrics"></div>
           <p id="discoveryWarning" class="summary-warning" hidden></p>
         </div>
+        <div id="addMoreWrap" class="add-more-wrap" hidden>
+          <button id="addMoreLinksButton" class="button button-secondary add-more-toggle" type="button" aria-expanded="false" aria-controls="addMorePanel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span data-i18n="addMoreLinks">إضافة روابط إضافية</span>
+          </button>
+          <div id="addMorePanel" class="add-more-panel" hidden>
+            <label for="extraLinksInput" data-i18n="extraLinksHint">نسيت رابط؟ الصقه هنا — هيتضاف للطابور الحالي من غير ما اللي موجود يتأثر.</label>
+            <textarea id="extraLinksInput" rows="4" placeholder="https://example.com/page-3&#10;https://example.com/page-4" data-i18n-placeholder="extraLinksPlaceholder"></textarea>
+            <div class="add-more-actions">
+              <button id="confirmExtraLinksButton" class="button button-primary" type="button" data-i18n="confirmExtraLinks">إضافة للطابور</button>
+              <button id="cancelExtraLinksButton" class="button button-secondary" type="button" data-i18n="cancel">إلغاء</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="card" aria-labelledby="settingsTitle" data-wizard-step="3" hidden>
