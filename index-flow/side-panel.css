@@ -249,7 +249,7 @@ main { display: grid; gap: 14px; padding: var(--main-pad); }
 }
 .url-input-wrap input { height: 43px; padding: 0 12px 0 37px; border-radius: 10px; font-size: 12px; }
 input::placeholder { color: #9aa5b4; }
-input:focus, select:focus { background: #fff; border-color: #d9b47c !important; box-shadow: 0 0 0 3px rgba(5, 57, 96, .11); }
+input:focus, select:focus, textarea:focus { background: #fff; border-color: #d9b47c !important; box-shadow: 0 0 0 3px rgba(5, 57, 96, .11); }
 .field-hint { margin: 8px 0 0; color: var(--muted-2); font-size: 11px; line-height: 1.45; }
 .form-error { min-height: 0; margin: 7px 0 0; color: var(--danger); font-size: 11px; font-weight: 650; }
 .form-error:empty { margin: 0; }
@@ -654,3 +654,17 @@ html[dir="rtl"] .nav-arrow { transform: scaleX(-1); }
   /* حقول الإدخال: توهج focus ناعم */
   textarea, input[type="url"], input[type="search"], input[type="number"] { transition: border-color .18s ease, box-shadow .18s ease; }
 }
+
+/* ===== v1.24.0 — تجديد لوحة «الروابط الإضافية» + تلميع بادج الهيدر (دراسة أبعاد كاملة) ===== */
+/* الهيكل: نفس هوية صندوق الروابط في الخطوة 1 — عرض كامل، محاذاة يمين، مسافات على مقياس 8px */
+.add-more-wrap { display: grid; gap: 8px; width: 100%; margin-top: 12px; text-align: start; }
+.add-more-toggle { width: 100%; min-height: 38px; color: var(--muted); background: transparent; border: 1.5px dashed #b9c6d8; }
+.add-more-toggle:hover:not(:disabled) { color: var(--primary); background: var(--primary-soft); border-color: var(--primary); }
+.add-more-panel { padding: 12px; background: rgba(5, 57, 96, .04); border: 1px solid var(--line); border-radius: 12px; }
+.add-more-panel label { display: block; margin-bottom: 7px; color: var(--ink); font-size: 11.5px; font-weight: 700; }
+.add-more-panel textarea { display: block; width: 100%; min-height: 76px; padding: 9px; color: inherit; background: #fbfcfe; border: 1px solid #dce3ec; border-radius: 9px; font-family: inherit; font-size: 11.5px; line-height: 1.7; resize: vertical; direction: ltr; text-align: left; overflow-wrap: anywhere; }
+.add-more-actions { display: flex; gap: 8px; margin-top: 9px; }
+.add-more-actions .button-primary { flex: 1; min-width: 0; }
+.add-more-actions .button-secondary { flex: 0 0 auto; min-width: 68px; }
+/* بادج عدد الروابط في الهيدر: حد ذهبي رفيع + ظل ناعم (مطابق لعائلة العلامة) */
+.app-header .count-badge { border: 1px solid rgba(168, 123, 58, .28); box-shadow: 0 1px 2px rgba(5, 57, 96, .07); }

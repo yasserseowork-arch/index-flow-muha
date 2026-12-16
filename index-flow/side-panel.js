@@ -1051,6 +1051,7 @@ async function addExtraLinks() {
     if (added > 0) ui.extraLinksInput.value = "";
     ui.addMorePanel.hidden = true;
     ui.addMoreLinksButton.setAttribute("aria-expanded", "false");
+    ui.addMoreLinksButton.focus();
   } catch (error) {
     showToast(error instanceof Error ? error.message : String(error), "error");
   } finally {
@@ -1409,6 +1410,7 @@ function bindEvents() {
   ui.cancelExtraLinksButton.addEventListener("click", () => {
     ui.addMorePanel.hidden = true;
     ui.addMoreLinksButton.setAttribute("aria-expanded", "false");
+    ui.addMoreLinksButton.focus();
   });
   ui.confirmExtraLinksButton.addEventListener("click", () => void addExtraLinks());
   ui.extraLinksInput.addEventListener("keydown", (event) => {
