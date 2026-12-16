@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title data-i18n="appTitle">الفهرسة الجماعية لروابط جوجل — IndexFlow</title>
+  <title data-i18n="appTitle">الفهرسة الجماعية لروابط جوجل · IndexFlow</title>
   <link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="side-panel.css">
@@ -64,7 +64,7 @@
           </div>
           <p class="field-hint" data-i18n="sitemapHint">يدعم XML وفهارس الخرائط وملفات gzip.</p>
           <button id="loadSitemapButton" class="button button-primary load-source-button" type="submit"><span data-i18n="loadSitemapButton">تحميل خريطة الموقع</span></button>
-          <div class="direct-links-box"><label for="directUrls" class="direct-urls-label" data-i18n="directUrlsLabel">روابط مباشرة</label><textarea id="directUrls" rows="5" placeholder="https://example.com/page-1&#10;https://example.com/page-2" data-i18n-placeholder="directUrlsPlaceholder"></textarea><div class="direct-actions"><button id="loadDirectUrls" class="button button-primary" type="button" data-i18n="loadDirectUrlsButton">إضافة الروابط</button><label class="button button-secondary file-label" for="directFile"><input id="directFile" type="file" accept=".txt,.csv,.json"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0 4 4m-4-4-4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="file-label-text" data-i18n="uploadFileButton">رفع ملف</span><span id="directFileName" class="file-name" hidden></span></label></div><small data-i18n="directUrlsHint">TXT أو CSV أو JSON — رابط واحد في كل سطر.</small></div>
+          <div class="direct-links-box"><label for="directUrls" class="direct-urls-label" data-i18n="directUrlsLabel">روابط مباشرة</label><textarea id="directUrls" rows="5" placeholder="https://example.com/page-1&#10;https://example.com/page-2" data-i18n-placeholder="directUrlsPlaceholder"></textarea><div class="direct-actions"><button id="loadDirectUrls" class="button button-primary" type="button" data-i18n="loadDirectUrlsButton">إضافة الروابط</button><label class="button button-secondary file-label" for="directFile"><input id="directFile" type="file" accept=".txt,.csv,.json"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0 4 4m-4-4-4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="file-label-text" data-i18n="uploadFileButton">رفع ملف</span><span id="directFileName" class="file-name" hidden></span></label></div><small data-i18n="directUrlsHint">رابط واحد في كل سطر: TXT أو CSV أو JSON.</small></div>
           <p id="formError" class="form-error" role="alert"></p>
         </form>
 
@@ -98,7 +98,7 @@
             <span data-i18n="addMoreLinks">إضافة روابط إضافية</span>
           </button>
           <div id="addMorePanel" class="add-more-panel" hidden>
-            <label for="extraLinksInput" data-i18n="extraLinksHint">نسيت رابط؟ الصقه هنا — هيتضاف للطابور الحالي من غير ما اللي موجود يتأثر.</label>
+            <label for="extraLinksInput" data-i18n="extraLinksHint">نسيت رابط؟ الصقه هنا، وهيتضاف للطابور الحالي من غير ما يتأثر اللي موجود.</label>
             <textarea id="extraLinksInput" rows="4" placeholder="https://example.com/page-3&#10;https://example.com/page-4" data-i18n-placeholder="extraLinksPlaceholder" spellcheck="false" autocomplete="off"></textarea>
             <div class="add-more-actions">
               <button id="confirmExtraLinksButton" class="button button-primary" type="button" data-i18n="confirmExtraLinks">إضافة للطابور</button>
@@ -164,7 +164,7 @@
           <div>
             <strong data-i18n="timingTitle">سلوك الانتظار والتوقف</strong>
             <ul>
-              <li data-i18n="customIndexDelayNote">كل عملية — ناجحة أو فاشلة — تنتظر الفاصل الذي حددته.</li>
+              <li data-i18n="customIndexDelayNote">كل عملية تنتظر الفاصل الذي حددته، ناجحة أو فاشلة.</li>
               <li data-i18n="skipDelayNote">عند التخطي: انتظار 10 ثوانٍ فقط قبل الرابط التالي.</li>
               <li data-i18n="customLimitDelayNote">عند انتهاء الحصة يتوقف الطابور تمامًا حتى تتجدد الحصة عند منتصف الليل.</li>
               <li data-i18n="successReturnNote">بين الروابط: عودة إلى الصفحة الرئيسية قبل الرابط التالي. عند الانتهاء: تبقى الإضافة على صفحة آخر نتيجة وتؤخذ لقطة شاشة.</li>
@@ -367,8 +367,8 @@
 
   <dialog id="aboutDialog" class="confirm-dialog about-dialog">
     <img id="aboutAvatar" class="about-avatar" src="avatar.jpg" alt="Muhammed Yasser">
-    <h2 data-i18n="aboutTitle">IndexFlow — الفهرسة الجماعية</h2>
-    <p data-i18n="aboutBody">تجمع IndexFlow روابطك من خريطة موقع أو ملف أو لصق مباشر، وتطلب فهرستها في Google Search Console تلقائيًا — بواجهة عربية كاملة، وبدون خوادم أو حسابات وسيطة.</p>
+    <h2 data-i18n="aboutTitle">IndexFlow · الفهرسة الجماعية</h2>
+    <p data-i18n="aboutBody">بتجمع روابطك من خريطة موقع أو ملف أو لصق مباشر وتفهرسها في Search Console تلقائيًا. واجهة عربية كاملة، بدون خوادم أو حسابات وسيطة.</p>
     <div class="dialog-actions">
       <button id="aboutClose" class="button button-primary" type="button" data-i18n="aboutOk">فهمت</button>
     </div>

@@ -668,3 +668,49 @@ html[dir="rtl"] .nav-arrow { transform: scaleX(-1); }
 .add-more-actions .button-secondary { flex: 0 0 auto; min-width: 68px; }
 /* بادج عدد الروابط في الهيدر: حد ذهبي رفيع + ظل ناعم (مطابق لعائلة العلامة) */
 .app-header .count-badge { border: 1px solid rgba(168, 123, 58, .28); box-shadow: 0 1px 2px rgba(5, 57, 96, .07); }
+
+/* ===== v1.25.0: تجديد شامل للواجهة (نظام تصميم موحد) ===== */
+/* بطاقات بارتفاع بصري أعمق */
+.card, .hero-card, .dashboard { box-shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 16px 34px -24px rgba(25, 40, 70, .3); }
+
+/* شريط ذهبي أمام عناوين الأقسام (توقيع بصري موحد) */
+.section-heading h2, .dashboard-heading h2, .queue-heading h2, .log-heading h2 { position: relative; padding-inline-start: 12px; }
+.section-heading h2::before, .dashboard-heading h2::before, .queue-heading h2::before, .log-heading h2::before { content: ""; position: absolute; inset-inline-start: 0; top: 3px; bottom: 3px; width: 3.5px; border-radius: 99px; background: linear-gradient(180deg, var(--secondary), #e6c894); }
+
+/* خطوات المعالج: تكبير عند المرور + خطوط متدرّجة */
+.wizard-step > span { transition: transform .16s ease, box-shadow .16s ease; }
+.wizard-step:not(:disabled):hover > span { transform: scale(1.1); }
+.wizard-line { background: linear-gradient(90deg, #dce4ee, #e9eef4); }
+
+/* الأزرار: تلميع الثانوية + لمعة خفيفة على الأساسية */
+.button-secondary:hover:not(:disabled) { background: #fafbfc; border-color: #c5cfdd; }
+.button-primary { background-image: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0)); }
+
+/* بطاقات وضع الفهرسة: تلميع عند المرور */
+.mode-content:hover { background: #f7fafd; border-color: #cdd8e8; }
+
+/* بطاقات الإحصاء القابلة للنقر: رفع خفيف */
+.stat-card[data-filter] { transition: box-shadow .12s ease, transform .16s ease; }
+.stat-card[data-filter]:hover { transform: translateY(-1px); }
+
+/* صفوف الطابور: رفع خفيف وظل ناعم عند المرور */
+.queue-item { transition: border-color .15s ease, background .15s ease, box-shadow .16s ease, transform .16s ease; }
+.queue-item:hover { border-color: #c9d5e6; box-shadow: 0 6px 14px -10px rgba(25, 40, 70, .45); transform: translateY(-1px); }
+
+/* سجل النشاط: تلميع الصف عند المرور */
+.log-entry { border-radius: 8px; transition: background .15s ease; }
+.log-entry:hover { background: #f3f6fa; }
+
+/* نوافذ الحوار: دخول ناعم (يحترم تقليل الحركة) */
+@media (prefers-reduced-motion: no-preference) {
+  .confirm-dialog[open] { animation: dialog-in .24s cubic-bezier(.22, .61, .36, 1); }
+  @keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+}
+
+/* شريط تمرير مصقول + تحديد نص ذهبي */
+* { scrollbar-width: thin; scrollbar-color: #c6d1de transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c6d1de; background-clip: padding-box; border: 2.5px solid transparent; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #aab9cb; background-clip: padding-box; }
+::selection { background: rgba(194, 146, 77, .3); }

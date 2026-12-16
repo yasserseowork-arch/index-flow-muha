@@ -404,7 +404,7 @@
       }
       if (!loggedStruggle) {
         loggedStruggle = true;
-        log("info", "حقل فحص الروابط غير ظاهر — جارٍ محاولة إظهاره تلقائيًا (كبّر نافذة المتصفح إن استمرت المشكلة).", runId);
+        log("info", "حقل فحص الروابط غير ظاهر: جارٍ إظهاره تلقائيًا (كبّر النافذة لو استمرت المشكلة).", runId);
       }
       const hiddenInput = findInspectionInput(false);
       if (hiddenInput) {
@@ -648,7 +648,7 @@
         if (!testingSeen) {
           testingSeen = true;
           lastProgressLogAt = Date.now();
-          log("info", "جارٍ انتظار نتيجة الاختبار الحي من Search Console — قد يستغرق دقيقة أو دقيقتين أو أكثر.", runId);
+            log("info", "جارٍ انتظار نتيجة الفحص الحي من Search Console، وقد يستغرق دقيقة أو أكثر.", runId);
         } else if (Date.now() - lastProgressLogAt > 30e3) {
           lastProgressLogAt = Date.now();
           log("info", `لا يزال الاختبار الحي جاريًا (${Math.round((Date.now() - startedAt) / 1e3)} ثانية من الانتظار حتى الآن).`, runId);
@@ -888,7 +888,7 @@
     }
   }
   async function requestReopen(reason, runId) {
-    log("warning", `رُصدت صفحة غير سليمة في تبويب كونسول (${reason}) — جارٍ طلب إعادة الفتح والاستئناف التلقائي.`, runId);
+    log("warning", `صفحة غير سليمة في تبويب الكونسول (${reason}): جارٍ إعادة الفتح والاستئناف التلقائي.`, runId);
     try {
       const response = await sendMessage({ type: "GSC_REOPEN_REQUEST", reason, runId });
       return Boolean(response?.reopened);
@@ -911,7 +911,7 @@
         return {
           outcome: "skipped_mode",
           gscPageStatus: "unknown",
-          reason: `الرابط خارج نطاق موقع Search Console المفتوح — تم تخطيه: ${item.url}`
+          reason: `خارج نطاق موقع Search Console المفتوح، تم تخطيه: ${item.url}`
         };
       }
       for (const leftover of visibleDialogs()) dismissDialog(leftover);
@@ -919,7 +919,7 @@
         return {
           outcome: "error",
           gscPageStatus: "unknown",
-          reason: `تبويب Search Console مفتوح على Property بدون صلاحية وصول لحسابك الحالي — افتح قائمة Properties أعلى يسار الصفحة واختار موقعك الصحيح، ثم أعد المحاولة: ${item.url}`
+          reason: `Property المفتوح بدون صلاحية لحسابك: افتح قائمة Properties أعلى يسار الصفحة واختار موقعك ثم أعد المحاولة: ${item.url}`
         };
       }
       const preSubmitStatus = pageStatusFromText(visibleTextDeep(document.body));
@@ -982,7 +982,7 @@
       let submitRetries = 0;
       while (result.outcome === "submit_problem" && submitRetries < MAX_SUBMIT_RETRIES) {
         submitRetries += 1;
-        log("warning", `ظهرت رسالة خطأ أثناء إرسال الطلب لـ ${item.url} — تم إغلاقها، وإعادة المحاولة ${submitRetries}/${MAX_SUBMIT_RETRIES} بعد ${SUBMIT_RETRY_DELAY_SECONDS} ثانية.`, runId);
+          log("warning", `رسالة خطأ أثناء إرسال ${item.url}: تم إغلاقها، إعادة المحاولة ${submitRetries}/${MAX_SUBMIT_RETRIES} بعد ${SUBMIT_RETRY_DELAY_SECONDS} ثانية.`, runId);
         await sleep(SUBMIT_RETRY_DELAY_SECONDS * 1e3, signal);
         assertNotCanceled(signal);
         const retryButton = findRequestButton();
@@ -1025,7 +1025,7 @@
         run.loopAlive = true;
         const health = pageHealth();
         if (!health.healthy && health.reason === "login") {
-          log("error", "انتهت صلاحية تسجيل الدخول إلى جوجل في تبويب كونسول — سجّل الدخول ثم ابدأ الطابور مجددًا.", run.runId);
+          log("error", "انتهت صلاحية تسجيل الدخول في تبويب الكونسول: سجّل الدخول ثم أعد التشغيل.", run.runId);
           break;
         }
         if (!health.healthy) {
@@ -1047,7 +1047,7 @@
           if (!work.busy) break;
           busyWaits += 1;
           if (busyWaits > 20) break;
-          if (busyWaits === 1) log("info", "عملية أخرى لا تزال قيد المعالجة في الخلفية — إعادة المحاولة بعد لحظات.", run.runId);
+          if (busyWaits === 1) log("info", "عملية أخرى قيد المعالجة في الخلفية: إعادة المحاولة بعد لحظات.", run.runId);
           await sleep(2500, run.controller.signal);
           continue;
         }
@@ -1065,7 +1065,7 @@
         if (!reported.success || !resultResponse?.success) {
           reportRejections += 1;
           if (reportRejections >= 3) break;
-          log("warning", "لم تُسجل نتيجة الرابط في الخلفية — إعادة المحاولة تلقائيًا.", run.runId);
+          log("warning", "لم تُسجل نتيجة الرابط: إعادة المحاولة تلقائيًا.", run.runId);
           await sleep(1500, run.controller.signal);
           continue;
         }

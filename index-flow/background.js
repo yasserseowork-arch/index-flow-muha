@@ -4530,10 +4530,10 @@ async function updateActionBadge() {
     if (remaining > 0) {
       await chrome.action.setBadgeText({ text: remaining > 999 ? "999+" : String(remaining) });
       await chrome.action.setBadgeBackgroundColor({ color: running ? "#16a36a" : "#0d8bd9" });
-      await chrome.action.setTitle({ title: `IndexFlow — ${remaining} رابط في الانتظار${running ? " · قيد التشغيل" : ""}` });
+      await chrome.action.setTitle({ title: `IndexFlow · ${remaining} رابط في الانتظار${running ? " · قيد التشغيل" : ""}` });
     } else {
       await chrome.action.setBadgeText({ text: "" });
-      await chrome.action.setTitle({ title: "IndexFlow — الفهرسة الجماعية" });
+      await chrome.action.setTitle({ title: "IndexFlow · الفهرسة الجماعية" });
     }
   } catch {
   }
@@ -4682,7 +4682,7 @@ function claimNextItem(state, runId, now = Date.now()) {
       const stuckFor = now - (existing.startedAt || now);
       if (stuckFor <= ITEM_STUCK_MS) return null;
       if ((existing.attemptCount || 0) >= MAX_ITEM_ATTEMPTS) {
-        setTerminal(existing, "error", existing.gscPageStatus, `علّق هذا الرابط أكثر من مرة وتجاوز حد المحاولات (${MAX_ITEM_ATTEMPTS}) — تم إنهاؤه كخطأ للمتابعة.`, now);
+        setTerminal(existing, "error", existing.gscPageStatus, `علّق هذا الرابط أكثر من مرة وتجاوز حد المحاولات (${MAX_ITEM_ATTEMPTS}): تم إنهاؤه كخطأ للمتابعة.`, now);
         pushLog(state, "error", `رابط معلّق تم إنهاؤه كخطأ بعد ${MAX_ITEM_ATTEMPTS} محاولات: ${existing.url}`);
       } else {
         existing.status = "pending";
@@ -4690,7 +4690,7 @@ function claimNextItem(state, runId, now = Date.now()) {
         existing.finishedAt = void 0;
         existing.runId = void 0;
         existing.operationId = void 0;
-        pushLog(state, "warning", `رابط علّق في المعالجة أكثر من ${Math.round(ITEM_STUCK_MS / 6e4)} دقيقة — رجّع للطابور تلقائيًا (محاولة ${existing.attemptCount || 0}): ${existing.url}`);
+        pushLog(state, "warning", `رابط علّق في المعالجة أكثر من ${Math.round(ITEM_STUCK_MS / 6e4)} دقيقة: رجّع للطابور تلقائيًا (محاولة ${existing.attemptCount || 0}): ${existing.url}`);
       }
     }
   }
@@ -4700,7 +4700,7 @@ function claimNextItem(state, runId, now = Date.now()) {
     if (indexMode === "new_only" && state.indexedMemory[candidate.normalizedUrl]) {
       candidate.status = "skipped_mode";
       candidate.gscPageStatus = "indexed_page";
-      candidate.outcome = "محفوظ في ذاكرة الفهرسة كمفهرس مسبقًا — لا حاجة لطلب جديد.";
+      candidate.outcome = "محفوظ في ذاكرة الفهرسة كمفهرس مسبقًا، لا حاجة لطلب جديد.";
       candidate.finishedAt = now;
       pushLog(state, "info", `تم تخطي ${candidate.normalizedUrl}: محفوظ في ذاكرة الفهرسة كمفهرس مسبقًا.`);
       return false;
@@ -4794,7 +4794,7 @@ function applyWorkResult(state, runId, operationId, itemId, result, now = Date.n
       state.runState.status = "stopped";
       state.runState.stopRequested = false;
       state.runState.stoppedAt = now;
-      pushLog(state, "error", `تم بلوغ حد الفهرسة اليومي${domain ? ` لنطاق ${domain}` : ""} — تم إيقاف الطابور. الحصة تتجدد غدًا فأعد تشغيله حينها.`);
+      pushLog(state, "error", `تم بلوغ حد الفهرسة اليومي${domain ? ` لنطاق ${domain}` : ""}: تم إيقاف الطابور. الحصة تتجدد غدًا فأعد تشغيله حينها.`);
       break;
     }
     case "canceled":
@@ -4815,9 +4815,9 @@ function applyWorkResult(state, runId, operationId, itemId, result, now = Date.n
         item.finishedAt = void 0;
         item.runId = void 0;
         item.operationId = void 0;
-        pushLog(state, "warning", `خطأ في ${item.url} — سيتم إعادة المحاولة تلقائيًا (محاولة 2).`);
+        pushLog(state, "warning", `خطأ في ${item.url}: سيتم إعادة المحاولة تلقائيًا (محاولة 2).`);
       } else if (!item.finalRound && item.attemptCount < 3) {
-        setTerminal(item, "skipped_mode", result.gscPageStatus, `فشل مرتين — مؤجل للجولة الأخيرة بعد انتهاء الطابور: ${result.reason}`, now);
+        setTerminal(item, "skipped_mode", result.gscPageStatus, `فشل مرتين، مؤجل للجولة الأخيرة بعد انتهاء الطابور: ${result.reason}`, now);
         item.retrySkipped = true;
       } else {
         setTerminal(item, "error", result.gscPageStatus, `فشل بعد الجولة الأخيرة: ${result.reason}`, now);
@@ -4927,7 +4927,7 @@ async function findOrOpenGscPropertyTab(sitemapUrl) {
     throw new Error("سجّل الدخول إلى Google Search Console ثم ابدأ الطابور مرة أخرى.");
   }
   if (!isGscPropertyUrl(loaded.url, domain)) {
-    throw new Error("مفيش Property مطابق للموقع ده اتفتح تلقائيًا — افتح موقعك في Search Console يدويًا مرة واحدة وسيب التبويب مفتوح، والإضافة هتشتغل عليه مباشرة.");
+    throw new Error("مفيش Property مطابق للموقع ده اتفتح تلقائيًا: افتح موقعك في Search Console يدويًا مرة واحدة وسيب التبويب مفتوح، والإضافة هتشتغل عليه مباشرة.");
   }
   await ensureContentScript(tab.id);
   const access = await ensurePropertyAccess(tab.id, domain);
@@ -4974,7 +4974,7 @@ async function ensurePropertyAccess(tabId, domain) {
     const deadline = Date.now() + 6e4;
     while (Date.now() < deadline) {
       const tab = await chrome.tabs.get(tabId).catch(() => null);
-      if (!tab) return { ok: false, error: "اتقفل تبويب Search Console أثناء تبديل الـ Property — افتحه تاني وحاول مرة أخرى." };
+      if (!tab) return { ok: false, error: "اتقفل تبويب Search Console أثناء تبديل الـ Property: افتحه تاني وحاول مرة أخرى." };
       if (tab.status === "complete" && isGscPropertyUrl(tab.url, domain)) {
         try {
           await ensureContentScript(tabId);
@@ -4991,7 +4991,7 @@ async function ensurePropertyAccess(tabId, domain) {
   }
   const skipForms = new Set();
   if (status && status.currentRaw) skipForms.add(decodeResourceIdSafe(status.currentRaw));
-  await appendLog("info", `التبديل من قائمة Properties مأدّاش نتيجة مباشرة — بجرب صيغ تسجيل الـ Property بالترتيب للموقع ${domain}.`);
+  await appendLog("info", `التبديل من قائمة Properties مأدّاش نتيجة مباشرة: بجرب صيغ تسجيل الـ Property بالترتيب للموقع ${domain}.`);
   const navigated = await tryPropertyFormNavigation(tabId, domain, skipForms);
   if (navigated) return navigated;
   return {
@@ -5045,7 +5045,7 @@ async function tryPropertyFormNavigation(tabId, domain, skipForms) {
     const settled = await queryPropertyStatus(tabId, domain);
     if (settled && settled.match && !settled.accessError) {
       const tab = await chrome.tabs.get(tabId).catch(() => null);
-      await appendLog("success", `اشتغل الـ Property بصيغة ${form} — كمّلنا عليه.`);
+      await appendLog("success", `اشتغل الـ Property بصيغة ${form} وكمّلنا عليه.`);
       void rememberPropertyForm(domain, settled.currentRaw || form);
       return tab ? { ok: true, tab } : { ok: true };
     }
@@ -5063,7 +5063,7 @@ async function reopenGscTab(message, sender) {
   reopenCooldownUntil.set(tabId, now + 9e4);
   await mutateState((draft) => {
     requeueProcessingItems(draft);
-    pushLog(draft, "warning", `الإضافة رصدت صفحة غير سليمة في تبويب كونسول (${message.reason || "غير معروف"}) — بتعيد فتح Search Console وتستأنف الطابور تلقائيًا.`);
+    pushLog(draft, "warning", `صفحة غير سليمة في تبويب الكونسول (${message.reason || "غير معروف"}): جارٍ إعادة فتح Search Console واستئناف الطابور.`);
     return draft;
   });
   try {
@@ -5100,7 +5100,7 @@ async function hardRevive(state) {
     await mutateState((draft) => {
       draft.runState.gscTabId = created.id;
       requeueProcessingItems(draft);
-      pushLog(draft, "warning", "اتقفل تبويب Search Console — الإضافة فتحته تاني تلقائيًا وبتستأنف الطابور.");
+      pushLog(draft, "warning", "اتقفل تبويب Search Console: الإضافة فتحته تاني وتستأنف الطابور.");
       return draft;
     });
     try {
@@ -5133,7 +5133,7 @@ async function hardRevive(state) {
   }
   await mutateState((draft) => {
     requeueProcessingItems(draft);
-    pushLog(draft, "warning", "سكربت الأتمتة انفصل عن تبويب كونسول — الإضافة أعادت الاتصال وبتستأنف الطابور تلقائيًا.");
+    pushLog(draft, "warning", "سكربت الأتمتة انفصل عن تبويب الكونسول: الإضافة أعادت الاتصال وتستأنف الطابور تلقائيًا.");
     return draft;
   });
   try {
@@ -5236,7 +5236,7 @@ async function loadDirectUrls(urls) {
         refreshed += 1;
       }
     }
-    if (refreshed > 0) pushLog(state, "info", `تم تحديث ${refreshed} رابط ليطابق النسخة اللي أنت ضافها — الشريط المائل وبغيره صفحة واحدة.`);
+    if (refreshed > 0) pushLog(state, "info", `تم تحديث ${refreshed} رابط ليطابق النسخة اللي أنت ضافها: الشريط المائل وبغيره صفحة واحدة.`);
     const filtered = filterQueryTwins(filterProcessedUrls(resolved, state.processedUrls), state.queue.map((i) => i.normalizedUrl));
     const existing = new Set(state.queue.map((i) => i.normalizedUrl));
     const fresh = [];
@@ -5248,7 +5248,7 @@ async function loadDirectUrls(urls) {
     }
     const additions = createQueue(fresh);
     const alreadyQueued = filtered.length - fresh.length;
-    if (alreadyQueued > 0) pushLog(state, "info", `تم تجاهل ${alreadyQueued} رابط مكرر: نفس صفحات الطابور — الرابط بالنهاية / وبغيره صفحة واحدة.`);
+    if (alreadyQueued > 0) pushLog(state, "info", `تم تجاهل ${alreadyQueued} رابط مكرر: نفس صفحة الطابور، الرابط بالنهاية وبغيره صفحة واحدة.`);
     state.queue = state.queue.concat(additions);
     state.runState = { status: state.queue.some((i) => i.status === "pending") ? "stopped" : "completed", stopRequested: false };
     state.discovery = { sourceUrl: "direct-links", sitemapCount: 0, discoveredCount: resolved.length, duplicateCount: (urls.length - unique.length) + alreadyQueued, historySkippedCount: resolved.length - filtered.length, invalidCount: urls.length - unique.length + summary.deadCount, queuedCount: additions.length, failures: [], loadedAt: Date.now() };
@@ -5296,7 +5296,7 @@ async function loadSitemap(sitemapUrl) {
         refreshed += 1;
       }
     }
-    if (refreshed > 0) pushLog(state, "info", `تم تحديث ${refreshed} رابط ليطابق النسخة اللي في خريطة الموقع — الشريط المائل وبغيره صفحة واحدة.`);
+    if (refreshed > 0) pushLog(state, "info", `تم تحديث ${refreshed} رابط ليطابق النسخة اللي في خريطة الموقع: الشريط المائل وبغيره صفحة واحدة.`);
     const filteredUrls = filterQueryTwins(filterProcessedUrls(resolvedUrls, state.processedUrls), state.queue.map((item) => item.normalizedUrl));
     const historySkippedCount = resolvedUrls.length - filteredUrls.length;
     const existing = /* @__PURE__ */ new Set(state.queue.map((item) => item.normalizedUrl));
@@ -5309,7 +5309,7 @@ async function loadSitemap(sitemapUrl) {
     }
     const additions = createQueue(fresh);
     const alreadyQueued = filteredUrls.length - fresh.length;
-    if (alreadyQueued > 0) pushLog(state, "info", `تم تجاهل ${alreadyQueued} رابط مكرر: نفس صفحات الطابور — الرابط بالنهاية / وبغيره صفحة واحدة.`);
+    if (alreadyQueued > 0) pushLog(state, "info", `تم تجاهل ${alreadyQueued} رابط مكرر: نفس صفحة الطابور، الرابط بالنهاية وبغيره صفحة واحدة.`);
     state.queue = state.queue.concat(additions);
     state.settings.sitemapUrl = fetched.sourceUrl;
     state.runState = { status: state.queue.some((item) => item.status === "pending") ? "stopped" : "completed", stopRequested: false };
@@ -5414,7 +5414,7 @@ async function settleStoppedRun(runId, message) {
     draft.runState.status = "stopped";
     draft.runState.stopRequested = false;
     draft.runState.stoppedAt = Date.now();
-    pushLog(draft, "warning", count > 0 ? `${message} — أُعيد الرابط النشط إلى الانتظار.` : message);
+    pushLog(draft, "warning", count > 0 ? `${message} ثم أُعيد الرابط النشط إلى الانتظار.` : message);
     return draft;
   });
 }
@@ -5445,7 +5445,7 @@ async function stopQueue() {
     try {
       const response = await sendToTab(tabId, { type: "STOP_RUN", runId });
       if (response && response.success && response.hadActiveRun === false && state.runState.status === "stopping") {
-        return settleStoppedRun(runId, "لا يوجد مشغّل نشط في الصفحة — تم إيقاف الطابور فورًا.");
+        return settleStoppedRun(runId, "لا يوجد مشغّل نشط في الصفحة، تم إيقاف الطابور فورًا.");
       }
     } catch {
       return settleStoppedRun(runId, "تبويب Search Console غير متاح؛ تم إيقاف الطابور.");
@@ -5463,7 +5463,7 @@ async function resetSource() {
     state.queue = [];
     state.runState = { status: "idle", stopRequested: false };
     state.stats = computeStats(state.queue);
-    pushLog(state, "info", "تمت إعادة ضبط مصدر التحميل — الطابور جاهز لدفعة جديدة.");
+    pushLog(state, "info", "تمت إعادة ضبط مصدر التحميل والطابور جاهز لدفعة جديدة.");
     return state;
   });
 }
@@ -5496,7 +5496,7 @@ async function nextItem(message, sender) {
         lost.finishedAt = void 0;
         state.runState.currentItemId = void 0;
         state.stats = computeStats(state.queue);
-        pushLog(state, "warning", `النتيجة السابقة لـ ${lost.url} لم تُسجّل — أُعيد الرابط إلى الانتظار لإعادة معالجته.`);
+        pushLog(state, "warning", `النتيجة السابقة لـ ${lost.url} لم تُسجّل: أُعيد الرابط إلى الانتظار لإعادة معالجته.`);
         claimed = claimNextItem(state, runId);
       }
     }
@@ -5545,8 +5545,8 @@ async function reportResult(message, sender) {
         void chrome.notifications.create(`quota-${Date.now()}`, {
           type: "basic",
           iconUrl: "icons/icon-128x128.png",
-          title: "IndexFlow — انتهت الحصة اليومية",
-          message: `وصلت لحد الفهرسة اليومي${domain ? ` لنطاق ${domain}` : ""} في Search Console. الإضافة توقفت بأمان — جرّب غدًا بعد تجديد الحصة.`,
+          title: "IndexFlow · انتهت الحصة اليومية",
+          message: `وصلت لحد الفهرسة اليومي${domain ? ` لنطاق ${domain}` : ""} في Search Console. الإضافة توقفت بأمان: جرّب غدًا بعد تجديد الحصة.`,
           priority: 2
         });
       } catch {
@@ -5587,7 +5587,7 @@ async function notifyCompletionOnce(at, notified) {
     void chrome.notifications.create(`done-${at}`, {
       type: "basic",
       iconUrl: "icons/icon-128x128.png",
-      title: "IndexFlow — خلص الطابور",
+      title: "IndexFlow · خلص الطابور",
       message: `تمت معالجة كل الروابط المؤهلة: ${notice.requested} تم إرسالها، ${notice.skipped} تم تخطيها، ${notice.errors} أخطاء.`,
       priority: 2
     });
@@ -5604,7 +5604,7 @@ async function captureVisibleGscShot() {
   const state = await getState();
   const tabId = state.runState.gscTabId;
   if (tabId === void 0) {
-    await appendLog("warning", "تعذر لقطة شاشة: مفيش تبويب Search Console مسجّل — هتتعدّى تلقائيًا لو فتحت اللوحة خلال10 دقائق.");
+    await appendLog("warning", "تعذر لقطة شاشة: مفيش تبويب Search Console مسجّل، هتتخطى لو فتحت اللوحة خلال 10 دقائق.");
     return null;
   }
   let tab;
@@ -5652,7 +5652,7 @@ async function captureVisibleGscShot() {
     }
   }
   if (!dataUrl) {
-    await appendLog("warning", "تعذر أخذ لقطة شاشة بعد3 محاولات — الصفحة مش مستقرة للتصوير، هتتكرر مع الرابط اللي بعده.");
+    await appendLog("warning", "تعذر أخذ لقطة بعد 3 محاولات: الصفحة مش مستقرة، هتتكرر مع الرابط اللي بعده.");
     return null;
   }
   return { dataUrl, pageUrl: tab.url };
@@ -5660,7 +5660,7 @@ async function captureVisibleGscShot() {
 async function downloadShotFile(dataUrl, sourceUrl) {
   const filename = `indexflow-last-page-${makeShotStamp()}.jpg`;
   if (!chrome.downloads?.download) {
-    await appendLog("warning", "إذن التنزيلات (downloads) مش مفعّل في الإضافة — افتح chrome://extensions واضغط زر التحديث 🔄 عشان اللقطة تتنزّل على طول. اللقطة نفسها محفوظة داخل الإضافة.");
+    await appendLog("warning", "إذن التنزيلات غير مفعّل: افتح chrome://extensions واضغط زر التحديث عشان اللقطة تتنزّل فورًا. اللقطة محفوظة داخل الإضافة.");
     return;
   }
   try {
@@ -5672,7 +5672,7 @@ async function downloadShotFile(dataUrl, sourceUrl) {
     });
     await appendLog("success", `تم تنزيل اللقطة${sourceUrl ? ` لـ ${sourceUrl}` : ""} إلى مجلد التنزيلات: ${filename}`);
   } catch (error) {
-    await appendLog("warning", `تم حفظ اللقطة داخل الإضافة لكن تعذر تنزيلها (${errorMessage(error)}) — نزّلها من زر «تحميل اللقطة» في إشعار الانتهاء.`);
+    await appendLog("warning", `تم حفظ اللقطة داخل الإضافة لكن تعذر تنزيلها (${errorMessage(error)}): نزّلها من زر «تحميل اللقطة» في إشعار الانتهاء.`);
   }
 }
 async function captureLinkShot(sourceUrl) {
@@ -5793,7 +5793,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
       state.runState.status = "stopped";
       state.runState.stopRequested = false;
       state.runState.stoppedAt = Date.now();
-      pushLog(state, "error", currentUrl && currentUrl.includes("accounts.google.com") ? "انتهت صلاحية تسجيل الدخول إلى جوجل أثناء التشغيل — سجّل الدخول ثم أعد بدء الطابور." : "انتقل التبويب بعيدًا عن Search Console. تم إيقاف الطابور بأمان.");
+      pushLog(state, "error", currentUrl && currentUrl.includes("accounts.google.com") ? "انتهت صلاحية تسجيل الدخول أثناء التشغيل: سجّل الدخول ثم أعد بدء الطابور." : "انتقل التبويب بعيدًا عن Search Console. تم إيقاف الطابور بأمان.");
     });
     return;
   }
@@ -5801,7 +5801,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 });
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name.startsWith("stop-")) {
-    void settleStoppedRun(alarm.name.slice(5), "انتهت مهلة الإيقاف الآمن — تم إيقاف الطابور.").catch(() => void 0);
+    void settleStoppedRun(alarm.name.slice(5), "انتهت مهلة الإيقاف الآمن، تم إيقاف الطابور.").catch(() => void 0);
     return;
   }
   if (!alarm.name.startsWith("wd-")) return;
@@ -5838,7 +5838,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
           draft.stats = computeStats(draft.queue);
           if (draft.runState.status === "completed") {
             draft.completionNotice = { at: Date.now(), runId, requested: draft.stats.requested, skipped: draft.stats.skipped, errors: draft.stats.errors };
-            pushLog(draft, "success", "كل الروابط اتعالجت — الإضافة أقفلت التشغيل تلقائيًا.");
+            pushLog(draft, "success", "كل الروابط اتعالجت، الإضافة أقفلت التشغيل تلقائيًا.");
           }
           return draft;
         });
@@ -5881,7 +5881,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
         if (!ping.loopAlive) {
           await mutateState((draft) => {
             const count = requeueProcessingItems(draft);
-            if (count > 0) pushLog(draft, "warning", `مشغّل الطابور كان متوقفًا داخل الصفحة — أُعيد ${count} رابط نشط إلى الانتظار والاستئناف تلقائيًا.`);
+            if (count > 0) pushLog(draft, "warning", `مشغّل الطابور كان متوقفًا داخل الصفحة: أُعيد ${count} رابط نشط إلى الانتظار والاستئناف تلقائيًا.`);
             return draft;
           });
         }
@@ -5909,7 +5909,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
         draft.runState.status = "stopped";
         draft.runState.stopRequested = false;
         draft.runState.stoppedAt = Date.now();
-        pushLog(draft, "error", "لم يصل نبض من سكربت الأتمتة في تبويب Search Console، وفشلت محاولة الإحياء التلقائي — أُوقف الطابور بأمان وأُعيد الرابط النشط إلى الانتظار.");
+        pushLog(draft, "error", "لم يصل نبض من سكربت الأتمتة في تبويب Search Console، وفشلت محاولة الإحياء التلقائي: أُوقف الطابور بأمان وأُعيد الرابط النشط إلى الانتظار.");
         return draft;
       });
       void chrome.alarms.clear(alarm.name);
