@@ -179,5 +179,14 @@
   "sourceFile": "رفع ملف",
   "sourceFileHint": "txt · csv · json",
   "sourceSitemap": "خريطة موقع",
-  "loadExample": "جرّب بمثال"
+  "loadExample": "جرّب بمثال",
+  "statTotal": "إجمالي الروابط",
+  "statQueue": "في الطابور",
+  "statDup": "مكررة محذوفة",
+  "statValid": "صالحة للإرسال",
+  "chipAll": "الكل",
+  "chipPending": "انتظار",
+  "chipProcessing": "قيد",
+  "chipDone": "تم",
+  "chipError": "خطأ"
 }

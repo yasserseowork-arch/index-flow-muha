@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title data-i18n="appTitle">الفهرسة الجماعية لروابط جوجل · IndexFlow</title>
-  <link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/alexandria-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="side-panel.css">
@@ -119,6 +118,12 @@
           <div class="metric-chips" id="discoveryMetrics"></div>
           <p id="discoveryWarning" class="summary-warning" hidden></p>
         </div>
+        <div class="review-stats" aria-label="ملخص الروابط">
+          <div class="review-tile"><strong id="statTotal">0</strong><span data-i18n="statTotal">إجمالي الروابط</span></div>
+          <div class="review-tile"><strong id="statQueue">0</strong><span data-i18n="statQueue">في الطابور</span></div>
+          <div class="review-tile"><strong id="statDup">0</strong><span data-i18n="statDup">مكررة محذوفة</span></div>
+          <div class="review-tile"><strong id="statValid">0</strong><span data-i18n="statValid">صالحة للإرسال</span></div>
+        </div>
         <div id="addMoreWrap" class="add-more-wrap" hidden>
           <button id="addMoreLinksButton" class="button button-secondary add-more-toggle" type="button" aria-expanded="false" aria-controls="addMorePanel">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -184,6 +189,11 @@
               <span data-i18n="seconds">ثانية</span>
             </div>
           </div>
+        </div>
+
+        <div class="delay-slider">
+          <input id="indexDelayRange" type="range" min="10" max="600" step="5" aria-label="الفاصل بين العمليات بالثواني">
+          <div class="delay-scale" aria-hidden="true"><span>10 ث</span><span>5 د</span><span>10 د</span></div>
         </div>
 
         <div class="delay-presets" role="group" aria-label="اختيار سريع للفاصل">
@@ -257,6 +267,10 @@
             <span class="step-label" data-i18n="liveOverview">المتابعة</span>
             <h2 id="progressTitle" data-i18n="queueProgress">تقدم الطابور</h2>
           </div>
+          <div class="progress-ring" role="img" aria-label="نسبة التقدم">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-track" cx="32" cy="32" r="27"/><circle id="ringFill" class="ring-fill" cx="32" cy="32" r="27"/></svg>
+            <strong id="ringPct">0%</strong>
+          </div>
         </div>
 
         <div class="stats-grid" id="statsGrid">
@@ -293,6 +307,13 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
             </button>
           </div>
+        </div>
+        <div id="queueFilterChips" class="filter-chips" role="group" aria-label="تصفية الطابور">
+          <button class="fchip active" type="button" data-filter="all" data-i18n="chipAll">الكل</button>
+          <button class="fchip" type="button" data-filter="pending" data-i18n="chipPending">انتظار</button>
+          <button class="fchip" type="button" data-filter="processing" data-i18n="chipProcessing">قيد</button>
+          <button class="fchip" type="button" data-filter="request_sent" data-i18n="chipDone">تم</button>
+          <button class="fchip" type="button" data-filter="error" data-i18n="chipError">خطأ</button>
         </div>
         <div class="queue-tools">
           <label class="search-field">

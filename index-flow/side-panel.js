@@ -101,6 +101,15 @@ var fallbackDictionary = {
   "rulesStep": "03 · الإعدادات",
   "rulesTitle": "إعدادات التشغيل",
   "indexModeLegend": "وضع الفهرسة",
+  "statTotal": "إجمالي الروابط",
+  "statQueue": "في الطابور",
+  "statDup": "مكررة محذوفة",
+  "statValid": "صالحة للإرسال",
+  "chipAll": "الكل",
+  "chipPending": "انتظار",
+  "chipProcessing": "قيد",
+  "chipDone": "تم",
+  "chipError": "خطأ",
   "newTitle": "الجديدة فقط",
   "newDescription": "أرسل الصفحات غير المفهرسة في Google.",
   "reindexTitle": "إعادة الفهرسة",
@@ -282,6 +291,14 @@ var ui = {
   directFileName: element("directFileName"),
   loadDirectUrls: element("loadDirectUrls"),
   loadExampleButton: element("loadExampleButton"),
+  statTotal: element("statTotal"),
+  statQueue: element("statQueue"),
+  statDup: element("statDup"),
+  statValid: element("statValid"),
+  ringFill: element("ringFill"),
+  ringPct: element("ringPct"),
+  indexDelayRange: element("indexDelayRange"),
+  queueFilterChips: element("queueFilterChips"),
   loadSitemapButton: element("loadSitemapButton"),
   sitemapUrl: element("sitemapUrl"),
   formError: element("formError"),
@@ -747,6 +764,7 @@ function renderSettings() {
     input.checked = input.value === state.settings.indexMode;
   }
   if (document.activeElement !== ui.indexDelaySeconds) ui.indexDelaySeconds.value = String(state.settings.delaySeconds);
+  ui.indexDelayRange.value = String(Math.min(600, Math.max(10, state.settings.delaySeconds)));
 }
 function renderControls() {
   const running = state.runState.status === "running" || state.runState.status === "stopping";
@@ -795,6 +813,17 @@ function renderStats() {
   ui.progressPercent.textContent = `${percent.toLocaleString(activeLanguage)}%`;
   ui.progressFill.style.width = `${percent}%`;
   ui.progressBar.setAttribute("aria-valuenow", String(percent));
+  const ringLength = 2 * Math.PI * 27;
+  ui.ringFill.style.strokeDasharray = String(ringLength);
+  ui.ringFill.style.strokeDashoffset = String(ringLength * (1 - percent / 100));
+  ui.ringPct.textContent = `${percent.toLocaleString(activeLanguage)}%`;
+  const total = state.stats.total;
+  const pendingTotal = state.stats.pending + state.stats.quotaBlocked;
+  const duplicates = state.discovery?.duplicateCount ?? 0;
+  ui.statTotal.textContent = total.toLocaleString(activeLanguage);
+  ui.statQueue.textContent = pendingTotal.toLocaleString(activeLanguage);
+  ui.statDup.textContent = duplicates.toLocaleString(activeLanguage);
+  ui.statValid.textContent = Math.max(0, total - state.stats.skipped).toLocaleString(activeLanguage);
 }
 function filteredQueue() {
   const search = ui.queueSearch.value.trim().toLowerCase();
@@ -878,6 +907,11 @@ function renderQueue() {
   const start = (queuePage - 1) * PAGE_SIZE;
   const pageItems = items.slice(start, start + PAGE_SIZE);
   ui.queueTotalBadge.textContent = t("queueCount", { count: state.queue.length.toLocaleString(activeLanguage) });
+  for (const chip of ui.queueFilterChips.querySelectorAll(".fchip")) {
+    const active = chip.dataset.filter === ui.queueFilter.value;
+    chip.classList.toggle("active", active);
+    chip.setAttribute("aria-pressed", String(active));
+  }
   ui.queueList.replaceChildren(...pageItems.map((item, index) => createQueueRow(item, start + index)));
   ui.queueEmpty.hidden = pageItems.length > 0;
   ui.pagination.hidden = items.length <= PAGE_SIZE;
@@ -1300,6 +1334,19 @@ function bindEvents() {
     preset.addEventListener("click", () => {
       ui.indexDelaySeconds.value = preset.dataset.delay;
       ui.indexDelaySeconds.dispatchEvent(new Event("change"));
+    });
+  }
+  ui.indexDelayRange.addEventListener("input", () => {
+    ui.indexDelaySeconds.value = ui.indexDelayRange.value;
+  });
+  ui.indexDelayRange.addEventListener("change", () => {
+    ui.indexDelaySeconds.value = ui.indexDelayRange.value;
+    ui.indexDelaySeconds.dispatchEvent(new Event("change"));
+  });
+  for (const chip of ui.queueFilterChips.querySelectorAll(".fchip")) {
+    chip.addEventListener("click", () => {
+      ui.queueFilter.value = chip.dataset.filter;
+      ui.queueFilter.dispatchEvent(new Event("change"));
     });
   }
   ui.sitemapUrl.addEventListener("input", (event) => {

@@ -81,7 +81,7 @@
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.035) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.75);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font-display: "IFDisplay", "Cairo", system-ui, sans-serif;
-  --font-body: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  --font-body: "IFDisplay", "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -441,7 +441,7 @@ textarea {
   position: sticky;
   bottom: 0;
   padding: 10px 0 2px;
-  background: linear-gradient(180deg, transparent, var(--bg) 45%);
+  background: var(--bg);
 }
 .wizard-controls .button { flex: 1; }
 .wizard-controls #wizardBackButton { flex: 0 0 auto; }
@@ -626,7 +626,7 @@ textarea {
 }
 @keyframes shimmer { to { transform: translateX(100%); } }
 
-.dashboard-heading { margin-bottom: 2px; }
+.dashboard-heading { margin-bottom: 2px; display: flex; align-items: center; gap: 12px; }
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; }
 .stat-card {
   display: grid;
@@ -1051,4 +1051,34 @@ main > .log-card { order: 11; }
   .mode-content { gap: 9px; padding: 10px; }
   .wizard-step { min-width: 44px; }
   .wizard-step span { width: 26px; height: 26px; }
+}
+
+/* ---- Design components: review tiles, slider, ring, filter chips, dialogs ---- */
+.review-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+.review-tile { display: grid; gap: 4px; padding: 12px 10px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card-soft, var(--card)); text-align: center; }
+.review-tile strong { font-family: var(--font-display); font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); line-height: 1.2; }
+.review-tile span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.delay-slider { margin-top: 12px; display: grid; gap: 6px; }
+.delay-slider input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+.delay-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); font-weight: 600; }
+.progress-ring { position: relative; width: 64px; height: 64px; flex: 0 0 auto; margin-inline-start: auto; display: grid; place-items: center; }
+.progress-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-track, .ring-fill { fill: none; stroke-width: 6; }
+.ring-track { stroke: var(--line); }
+.ring-fill { stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+.progress-ring strong { font-family: var(--font-display); font-size: 13px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.fchip { appearance: none; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 13px; border-radius: 999px; cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.fchip:hover { border-color: var(--gold); color: var(--text); }
+.fchip.active { background: var(--gold-grad); border-color: transparent; color: #1f2937; }
+.fchip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.filter-field { display: none; }
+.about-dialog { text-align: center; }
+.about-dialog .about-avatar { margin-inline: auto; }
+.back-arrow, .next-arrow { transform: scaleX(-1); }
+@media (max-width: 440px) {
+  .review-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-fill { transition: none; }
 }
