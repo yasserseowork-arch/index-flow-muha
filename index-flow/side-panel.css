@@ -1184,3 +1184,6 @@ html, body { background: var(--bg); }
 
 /* ===== v1.35.4: delay card removed from the settings step ===== */
 .delay-card[hidden] { display: none !important; }
+
+/* ===== v1.35.6: LinkedIn badge in the About dialog ===== */
+.about-badge { display: flex; justify-content: center; margin: 0; }
