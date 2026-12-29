@@ -275,6 +275,7 @@ var ui = {
   headerQueueCount: element("headerQueueCount"),
   runElapsed: element("runElapsed"),
   runEta: element("runEta"),
+  settingsEstimate: element("settingsEstimate"),
   sitemapForm: element("sitemapForm"),
   directUrls: element("directUrls"),
   directFile: element("directFile"),
@@ -666,7 +667,7 @@ function goBackOneStep() {
 }
 function renderWizard() {
   for (const panel of document.querySelectorAll("[data-wizard-step]")) {
-    const isCurrent = Number(panel.dataset.wizardStep) === wizardStep;
+    const isCurrent = String(panel.dataset.wizardStep).split(" ").map(Number).includes(wizardStep);
     panel.hidden = !isCurrent;
   }
   for (const button of ui.wizardProgress.querySelectorAll(".wizard-step")) {
@@ -683,6 +684,11 @@ function renderWizard() {
   const bothSourcesOnStepOne = wizardStep === 1 && hasSitemapValue && hasDirectValue;
   ui.wizardNextButton.hidden = wizardStep === 4 || wizardStep === 1 && !bothSourcesOnStepOne;
   ui.wizardNextButton.disabled = busyAction !== null || wizardStep === 2 && conversionStatus !== "success";
+  if (wizardStep === 3) {
+    const pendingCount = state.queue.filter((item) => item.status === "pending").length;
+    const estimateMinutes = Math.max(1, Math.round(pendingCount * (state.settings.delaySeconds + 25) / 60));
+    ui.settingsEstimate.textContent = pendingCount > 0 ? `حوالي ${formatEtaMinutes(estimateMinutes)}` : "0 دقيقة";
+  }
   ui.wizardNextText.textContent = wizardStep === 1 ? t("loadAll") : wizardStep === 2 ? t("continueToSettings") : t("next");
 }
 function renderConversion() {
@@ -1290,6 +1296,12 @@ function bindEvents() {
     });
   };
   saveDelayInput(ui.indexDelaySeconds, "delaySeconds");
+  for (const preset of document.querySelectorAll("[data-delay]")) {
+    preset.addEventListener("click", () => {
+      ui.indexDelaySeconds.value = preset.dataset.delay;
+      ui.indexDelaySeconds.dispatchEvent(new Event("change"));
+    });
+  }
   ui.sitemapUrl.addEventListener("input", (event) => {
     window.clearTimeout(sitemapAutoLoadTimer);
     renderWizard();

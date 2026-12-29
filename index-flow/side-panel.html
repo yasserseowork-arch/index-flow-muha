@@ -186,6 +186,21 @@
           </div>
         </div>
 
+        <div class="delay-presets" role="group" aria-label="اختيار سريع للفاصل">
+          <button class="delay-preset" type="button" data-delay="10">10 ثوانٍ</button>
+          <button class="delay-preset" type="button" data-delay="15">15 ثانية</button>
+          <button class="delay-preset" type="button" data-delay="30">30 ثانية</button>
+          <button class="delay-preset" type="button" data-delay="60">دقيقة</button>
+        </div>
+
+        <div class="estimate-card" aria-live="polite">
+          <span class="estimate-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <div>
+            <strong>الوقت المتوقع</strong>
+            <span id="settingsEstimate">0 دقيقة</span>
+          </div>
+        </div>
+
         <div class="automation-note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           <div>
@@ -260,7 +275,7 @@
         </div>
       </section>
 
-      <section class="card queue-card" aria-labelledby="queueTitle" data-wizard-step="4" hidden>
+      <section class="card queue-card" aria-labelledby="queueTitle" data-wizard-step="2 4" hidden>
         <div class="queue-heading">
           <div>
             <span class="step-label" data-i18n="urlDetails">تفاصيل الروابط</span>

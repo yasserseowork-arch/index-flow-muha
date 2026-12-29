@@ -959,12 +959,81 @@ dialog[open].confirm-dialog { animation: dialog-in 0.35s var(--ease) both; }
   main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
   main > * { grid-column: 1 / -1; width: 100%; max-width: 760px; justify-self: center; }
   main > .control-card, main > .dashboard, main > .log-card { grid-column: 1; max-width: none; justify-self: stretch; }
-  main > .queue-card { grid-column: 2; grid-row: 2 / span 3; max-width: none; justify-self: stretch; }
+  main:has(> .control-card:not([hidden])) > .queue-card { grid-column: 2; grid-row: 2 / span 3; max-width: none; justify-self: stretch; }
   .hero-card h2 { font-size: 30px; }
 }
 @media (min-width: 1280px) {
   .app-shell { max-width: 1320px; }
 }
+
+/* ===== ترتيب الخطوات الأربعة بنفس الديمو ===== */
+main > .conversion-card { order: 0; }
+main > .queue-card { order: 10; }
+main > .log-card { order: 11; }
+#wizardControls { order: 20; }
+
+/* الخطوة 2: المراجعة (بلاطات الأرقام زي الديمو) */
+.conversion-card .metric-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.conversion-card .metric-chip {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+}
+.conversion-card .metric-chip strong { font-family: var(--font-display); font-size: 22px; font-weight: 800; line-height: 1.2; }
+
+/* الخطوة 3: بطاقات وضع الفهرسة ٣ في صف + اختيار سريع + الوقت المتوقع */
+.mode-grid { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+.mode-content {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 14px 8px;
+  min-height: 118px;
+}
+.mode-content > span:nth-child(2) { display: grid; justify-items: center; }
+.mode-content small { font-size: 10.5px; }
+.mode-content .radio-mark { position: absolute; inset-inline-end: 8px; top: 8px; width: 14px; height: 14px; }
+.mode-option { position: relative; }
+.delay-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.delay-preset {
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card-hi);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s var(--ease);
+}
+.delay-preset:hover { color: var(--text); border-color: var(--gold); transform: translateY(-1px); }
+.estimate-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.07);
+}
+.estimate-card strong { display: block; font-size: 13px; }
+.estimate-card span:not(.estimate-icon) { font-size: 12px; color: var(--gold); font-weight: 700; }
+.estimate-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(251, 191, 36, 0.14);
+  color: var(--gold);
+}
+.estimate-icon svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ===== الشاشات الضيقة ===== */
 @media (max-width: 440px) {
