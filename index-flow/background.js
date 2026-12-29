@@ -5359,6 +5359,31 @@ async function loadDirectUrls(urls) {
     return state;
   });
 }
+async function appendDirectUrls(urls) {
+  const before = await getState();
+  if (before.runState.status !== "running" && before.runState.status !== "stopping") return loadDirectUrls(urls);
+  const unique = [...new Set(urls.map((x) => String(x).trim()).filter((x) => /^https?:\/\//i.test(x)))];
+  const resolvedList = await resolveRedirectsBatch(unique);
+  const summary = summarizeRedirects(resolvedList, unique);
+  const resolved = [...new Set(summary.alive.map((r) => r.url).filter(Boolean))];
+  return mutateState((state) => {
+    const existing = new Set(state.queue.map((i) => i.normalizedUrl));
+    const filtered = filterQueryTwins(filterProcessedUrls(resolved, state.processedUrls), state.queue.map((i) => i.normalizedUrl));
+    const fresh = [];
+    for (const u of filtered) {
+      const n = queueKey(u);
+      if (n === null || existing.has(n)) continue;
+      existing.add(n);
+      fresh.push(u);
+    }
+    const additions = createQueue(fresh);
+    state.queue = state.queue.concat(additions);
+    if (additions.length > 0 && state.runState.status === "completed") state.runState = { ...state.runState, status: "stopped" };
+    state.stats = computeStats(state.queue);
+    pushLog(state, "success", `تمت إضافة ${additions.length} رابط للطابور الشغال (الإجمالي ${state.queue.length}).`);
+    return state;
+  });
+}
 async function loadSitemap(sitemapUrl) {
   const before = await getState();
   if (before.runState.status === "running" || before.runState.status === "stopping") {
@@ -5702,6 +5727,8 @@ async function handleMessage(message, sender) {
       return { success: true, state: await loadSitemap(message.sitemapUrl) };
     case "LOAD_DIRECT_URLS":
       return { success: true, state: await loadDirectUrls(message.urls || []) };
+    case "APPEND_DIRECT_URLS":
+      return { success: true, state: await appendDirectUrls(message.urls || []) };
     case "UPDATE_SETTINGS":
       return { success: true, state: await updateSettings(message.settings) };
     case "START_QUEUE":

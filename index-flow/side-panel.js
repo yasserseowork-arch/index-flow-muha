@@ -1074,7 +1074,7 @@ async function addExtraLinks() {
   const beforeTotal = state.stats.total;
   setBusy("addMore");
   try {
-    const response = await send({ type: "LOAD_DIRECT_URLS", urls });
+    const response = await send({ type: "APPEND_DIRECT_URLS", urls });
     const added = Math.max(0, (response.state?.stats?.total ?? beforeTotal) - beforeTotal);
     await applyResponse(response, added > 0 ? t("extraLinksAdded", { count: added.toLocaleString(activeLanguage) }) : t("extraLinksNone"));
     if (added > 0) ui.extraLinksInput.value = "";
