@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs><linearGradient id="stickerGold" x1="0" y1="96" x2="96" y2="0"><stop offset="0" stop-color="#F59E0B"/><stop offset=".55" stop-color="#FBBF24"/><stop offset="1" stop-color="#FDE68A"/></linearGradient></defs><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" />
+  <path d="M12 5v14" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" />
+  <path d="m17 8-5-5-5 5" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol><symbol id="i-link-2" viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2" />
+  <path d="M15 7h2a5 5 0 1 1 0 10h-2" />
+  <line x1="8" x2="16" y1="12" y2="12" /></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01" />
+  <path d="M3 12h.01" />
+  <path d="M3 19h.01" />
+  <path d="M8 5h13" />
+  <path d="M8 12h13" />
+  <path d="M8 19h13" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" />
+  <path d="M14 11v6" />
+  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+  <path d="M3 6h18" />
+  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-refresh-ccw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+  <path d="M16 16h5v5" /></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" /></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1" />
+  <rect x="5" y="3" width="5" height="18" rx="1" /></symbol><symbol id="i-square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 6v6l4 2" />
+  <circle cx="12" cy="12" r="10" /></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+  <path d="M20 2v4" />
+  <path d="M22 4h-4" />
+  <circle cx="4" cy="20" r="2" /></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+  <path d="M2 12h20" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M12 16v-4" />
+  <path d="M12 8h.01" /></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol><symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol><symbol id="i-loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+  <path d="M12 9v4" />
+  <path d="M12 17h.01" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="m9 12 2 2 4-4" /></symbol><symbol id="sticker-rank1" viewBox="0 0 96 96"><path d="M36 8 L47 8 L42 42 L30 34 Z" fill="#3B82F6" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M60 8 L49 8 L54 42 L66 34 Z" fill="#06B6D4" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M18 12 L20.2 17.3 L25.5 19.5 L20.2 21.7 L18 27 L15.8 21.7 L10.5 19.5 L15.8 17.3 Z" fill="#FBBF24" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="48" cy="54" r="31" fill="url(#stickerGold)" stroke="#FFFFFF" stroke-width="3"/>
+  <circle cx="48" cy="54" r="23" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+  <text x="48" y="64" text-anchor="middle" font-size="26" font-weight="800" fill="#231600" font-family="Alexandria, Arial, sans-serif">#1</text>
+  <path d="M75 24 L77 28.8 L81.8 30.8 L77 32.8 L75 37.6 L73 32.8 L68.2 30.8 L73 28.8 Z" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/></symbol><symbol id="sticker-seo" viewBox="0 0 96 96"><circle cx="46" cy="46" r="38" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="3"/>
+  <path d="M18 8 L20 13 L25 15 L20 17 L18 22 L16 17 L11 15 L16 13 Z" fill="#FBBF24" stroke="#0F172A" stroke-width="1.2" stroke-linejoin="round"/>
+  <line x1="57" y1="57" x2="73" y2="73" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="42" cy="42" r="21" fill="#DBEAFE" stroke="#0F172A" stroke-width="5"/>
+  <rect x="31" y="48" width="5" height="9" rx="1.5" fill="#3B82F6"/>
+  <rect x="40" y="42" width="5" height="15" rx="1.5" fill="#06B6D4"/>
+  <rect x="49" y="36" width="5" height="21" rx="1.5" fill="#F59E0B"/>
+  <polyline points="31,47 41,41 48,45 57,35" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="51,34 57,35 56,41" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="57" y1="57" x2="73" y2="73" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>
+  <rect x="55" y="11" width="33" height="17" rx="8.5" fill="#FBBF24" stroke="#0F172A" stroke-width="2.5"/>
+  <text x="71.5" y="23.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="#231600" font-family="Arial, sans-serif">SEO</text></symbol><symbol id="sticker-rocket" viewBox="0 0 96 96"><path d="M14 62 L26 62" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M10 72 L24 72" stroke="#06B6D4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M18 82 L28 82" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+  <path d="M74 10 L76 15 L81 17 L76 19 L74 24 L72 19 L67 17 L72 15 Z" fill="#FBBF24" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M20 18 L21.6 21.8 L25.4 23.4 L21.6 25 L20 28.8 L18.4 25 L14.6 23.4 L18.4 21.8 Z" fill="#06B6D4" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+  <g transform="rotate(38 48 52)">
+    <path d="M48 8 C59 21 61 38 48 60 C35 38 37 21 48 8 Z" fill="#FBBF24" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M39 46 L28 63 L43 59 Z" fill="#3B82F6" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M57 46 L68 63 L53 59 Z" fill="#06B6D4" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="48" cy="33" r="7.5" fill="#DBEAFE" stroke="#0F172A" stroke-width="2.5"/>
+    <path d="M42 62 C45 74 48 82 48 86 C48 82 51 74 54 62 C51 65 45 65 42 62 Z" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+  </g></symbol><symbol id="sticker-gear" viewBox="0 0 96 96"><circle cx="46" cy="46" r="38" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="3"/>
+  <g fill="#1E293B">
+    <rect x="42.5" y="15" width="7" height="13" rx="2"/>
+    <rect x="42.5" y="15" width="7" height="13" rx="2" transform="rotate(45 46 46)"/>
+    <rect x="42.5" y="15" width="7" height="13" rx="2" transform="rotate(90 46 46)"/>
+    <rect x="42.5" y="15" width="7" height="13" rx="2" transform="rotate(135 46 46)"/>
+    <rect x="42.5" y="15" width="7" height="13" rx="2" transform="rotate(180 46 46)"/>
+    <rect x="42.5" y="15" width="7" height="13" rx="2" transform="rotate(225 46 46)"/>
+    <rect x="42.5" y="15" width="7" height="13" rx="2" transform="rotate(270 46 46)"/>
+    <rect x="42.5" y="15" width="7" height="13" rx="2" transform="rotate(315 46 46)"/>
+  </g>
+  <circle cx="46" cy="46" r="19" fill="#1E293B"/>
+  <circle cx="46" cy="46" r="13" fill="#FFFFFF"/>
+  <rect x="39" y="47" width="4" height="6" rx="1" fill="#F59E0B"/>
+  <rect x="44.5" y="42" width="4" height="11" rx="1" fill="#3B82F6"/>
+  <rect x="50" y="44" width="4" height="9" rx="1" fill="#06B6D4"/>
+  <path d="M74 16 L75.8 20.2 L80 22 L75.8 23.8 L74 28 L72.2 23.8 L68 22 L72.2 20.2 Z" fill="#FBBF24" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round"/></symbol><symbol id="sticker-chart" viewBox="0 0 96 96"><circle cx="46" cy="46" r="38" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="3"/>
+  <rect x="30" y="54" width="7" height="16" rx="2" fill="#3B82F6"/>
+  <rect x="43" y="46" width="7" height="24" rx="2" fill="#06B6D4"/>
+  <rect x="56" y="36" width="7" height="34" rx="2" fill="#F59E0B"/>
+  <polyline points="27,52 41,40 50,46 67,28" fill="none" stroke="#0F172A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="59,27 67,28 66,36" fill="none" stroke="#0F172A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 18 L21.8 22.2 L26 24 L21.8 25.8 L20 30 L18.2 25.8 L14 24 L18.2 22.2 Z" fill="#FBBF24" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round"/></symbol><symbol id="i-file-plus" viewBox="0 0 24 24"><svg
+  class="lucide lucide-file-plus"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+  <path d="M9 15h6" />
+  <path d="M12 18v-6" /></symbol><symbol id="i-history" viewBox="0 0 24 24"><svg
+  class="lucide lucide-history"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+  <path d="M12 7v5l4 2" /></symbol><symbol id="i-shapes" viewBox="0 0 24 24"><svg
+  class="lucide lucide-shapes"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z" />
+  <rect x="3" y="14" width="7" height="7" rx="1" />
+  <circle cx="17.5" cy="17.5" r="3.5" /></symbol></svg>

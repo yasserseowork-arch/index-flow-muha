@@ -1488,33 +1488,7 @@ function bindEvents() {
   });
   ui.aboutClose.addEventListener("click", () => flyAvatarHome());
 }
-function ensureCairoFont() {
-  try {
-    if (!document.fonts || typeof document.fonts.load !== "function") return;
-    void document.fonts.load('12px "Cairo"', "محمد Muhammed 0123").then(() => {
-      try {
-        if (document.fonts.check('12px "Cairo"')) return;
-      } catch {
-      }
-      if (document.querySelector('link[data-cairo-fallback]')) return;
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.dataset.cairoFallback = "1";
-      link.href = "https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap";
-      document.head.append(link);
-    }).catch(() => {
-      if (document.querySelector('link[data-cairo-fallback]')) return;
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.dataset.cairoFallback = "1";
-      link.href = "https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap";
-      document.head.append(link);
-    });
-  } catch {
-  }
-}
 async function initialize() {
-  ensureCairoFont();
   bindEvents();
   window.setInterval(renderWaitProgress, 1e3);
   if (!isExtensionContext) {
