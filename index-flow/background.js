@@ -4052,16 +4052,20 @@ function stripQuery(normalized) {
   const idx = normalized.indexOf("?");
   return idx === -1 ? normalized : normalized.slice(0, idx);
 }
+var TRACKING_PARAM_PATTERN = /^(utm_[a-z]+|gclid|dclid|fbclid|msclkid|yclid|mc_cid|mc_eid|igshid|_ga)$/i;
 function queueKey(rawUrl) {
   const normalized = normalizeUrl(rawUrl);
   if (normalized === null) return null;
-  const noQuery = stripQuery(normalized);
   try {
-    const url = new URL(noQuery);
+    const url = new URL(normalized);
+    const kept = [...url.searchParams.entries()].filter(([name]) => !TRACKING_PARAM_PATTERN.test(name));
+    kept.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
+    url.search = "";
+    for (const [name, value] of kept) url.searchParams.append(name, value);
     if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, "");
     return url.toString();
   } catch {
-    return noQuery;
+    return stripQuery(normalized);
   }
 }
 function getDomainKey(rawUrl) {
@@ -4598,9 +4602,19 @@ async function resetStorage() {
 // ── خدمة الطابور ──
 function filterQueryTwins(urls, existingNormalized) {
   const keys = new Set();
-  for (const existing of existingNormalized) keys.add(queueKey(existing) ?? existing);
-  for (const url of urls) if (url.indexOf("?") === -1) keys.add(queueKey(url) ?? url);
-  return urls.filter((url) => url.indexOf("?") === -1 || !keys.has(queueKey(url)));
+  for (const existing of existingNormalized) {
+    const key = queueKey(existing) ?? existing;
+    if (key.indexOf("?") === -1) keys.add(key);
+  }
+  for (const url of urls) {
+    const key = queueKey(url) ?? url;
+    if (key.indexOf("?") === -1) keys.add(key);
+  }
+  return urls.filter((url) => {
+    const key = queueKey(url) ?? url;
+    if (key.indexOf("?") === -1) return true;
+    return !keys.has(stripQuery(key));
+  });
 }
 function getOperationDelaySeconds(outcome, configuredDelay, configuredLimitDelay = DEFAULT_LIMIT_DELAY_SECONDS) {
   if (outcome === "quota") return Math.max(MIN_OPERATION_DELAY_SECONDS, configuredLimitDelay);
