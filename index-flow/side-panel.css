@@ -1181,3 +1181,6 @@ textarea { min-height: 80px; margin-top: 10px; }
 /* ===== v1.35.3: darker base background ===== */
 :root { --bg: #0A1120; }
 html, body { background: var(--bg); }
+
+/* ===== v1.35.4: delay card removed from the settings step ===== */
+.delay-card[hidden] { display: none !important; }
