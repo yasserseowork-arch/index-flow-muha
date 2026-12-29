@@ -4798,6 +4798,7 @@ function applyWorkResult(state, runId, operationId, itemId, result, now = Date.n
       break;
     }
     case "canceled":
+      item.attemptCount = Math.max(0, (item.attemptCount || 0) - 1);
       item.status = "pending";
       item.gscPageStatus = result.gscPageStatus;
       item.outcome = void 0;
@@ -4853,10 +4854,11 @@ function applyWorkResult(state, runId, operationId, itemId, result, now = Date.n
   const continueRunning = state.runState.status === "running" && (hasPending || hasDeferred);
   return { accepted: true, continueRunning };
 }
-function requeueProcessingItems(state) {
+function requeueProcessingItems(state, refund = false) {
   let count = 0;
   for (const item of state.queue) {
     if (item.status !== "processing") continue;
+    if (refund) item.attemptCount = Math.max(0, (item.attemptCount || 0) - 1);
     item.status = "pending";
     item.startedAt = void 0;
     item.runId = void 0;
@@ -5060,9 +5062,9 @@ async function reopenGscTab(message, sender) {
   if (state.runState.gscTabId !== tabId || state.runState.status !== "running") return { success: false, reopened: false };
   const now = Date.now();
   if (now < (reopenCooldownUntil.get(tabId) || 0)) return { success: true, reopened: false, cooldown: true };
-  reopenCooldownUntil.set(tabId, now + 9e4);
+  reopenCooldownUntil.set(tabId, now + 45e3);
   await mutateState((draft) => {
-    requeueProcessingItems(draft);
+    requeueProcessingItems(draft, true);
     pushLog(draft, "warning", `صفحة غير سليمة في تبويب الكونسول (${message.reason || "غير معروف"}): جارٍ إعادة فتح Search Console واستئناف الطابور.`);
     return draft;
   });
@@ -5072,13 +5074,46 @@ async function reopenGscTab(message, sender) {
   } catch {
   }
   try {
-    const propertyUrl = buildGscPropertyUrl(state.settings.sitemapUrl || "");
+    const propertyUrl = recoveryPropertyUrl(state);
     if (!propertyUrl) return { success: false, reopened: false };
     await chrome.tabs.update(tabId, { url: propertyUrl });
     return { success: true, reopened: true };
   } catch {
     return { success: false, reopened: false };
   }
+}
+function recoveryPropertyUrl(state) {
+  const sample = state.queue.find((candidate) => candidate.status === "processing") || state.queue.find((candidate) => candidate.status === "pending");
+  return buildGscPropertyUrl(state.settings.sitemapUrl || sample?.url || "");
+}
+async function readRecovery(runId) {
+  try {
+    const key = `rec.${runId}`;
+    const stored = await chrome.storage.session.get(key);
+    return stored[key] ?? null;
+  } catch {
+    return null;
+  }
+}
+async function clearRecovery(runId) {
+  try {
+    await chrome.storage.session.remove(`rec.${runId}`);
+  } catch {
+  }
+}
+async function deferRecovery(runId, reason) {
+  const previous = (await readRecovery(runId)) || { attempts: 0, nextAt: 0 };
+  const attempts = previous.attempts + 1;
+  const delay = Math.min(3e5, 15e3 * 2 ** Math.min(attempts - 1, 5));
+  try {
+    await chrome.storage.session.set({ [`rec.${runId}`]: { attempts, nextAt: Date.now() + delay } });
+  } catch {
+  }
+  await mutateState((draft) => {
+    if (draft.runState.runId !== runId || draft.runState.status !== "running") return null;
+    pushLog(draft, "warning", `${reason}: محاولة استعادة تلقائية بعد ${Math.round(delay / 1e3)} ثانية.`);
+    return draft;
+  });
 }
 async function hardRevive(state) {
   const runId = state.runState.runId;
@@ -5089,7 +5124,7 @@ async function hardRevive(state) {
   } catch {
   }
   if (!tab) {
-    const propertyUrl = buildGscPropertyUrl(state.settings.sitemapUrl || state.queue.find((candidate) => candidate.status === "pending")?.url || "");
+    const propertyUrl = recoveryPropertyUrl(state);
     if (!propertyUrl) return false;
     let created = null;
     try {
@@ -5099,7 +5134,7 @@ async function hardRevive(state) {
     }
     await mutateState((draft) => {
       draft.runState.gscTabId = created.id;
-      requeueProcessingItems(draft);
+      requeueProcessingItems(draft, true);
       pushLog(draft, "warning", "اتقفل تبويب Search Console: الإضافة فتحته تاني وتستأنف الطابور.");
       return draft;
     });
@@ -5116,8 +5151,9 @@ async function hardRevive(state) {
       return false;
     }
   }
+  if (String(tab.url || "").includes("accounts.google.com")) return false;
   if (!isGscUrl(tab.url)) {
-    const propertyUrl = buildGscPropertyUrl(state.settings.sitemapUrl || "");
+    const propertyUrl = recoveryPropertyUrl(state);
     if (!propertyUrl) return false;
     try {
       await chrome.tabs.update(tabId, { url: propertyUrl });
@@ -5132,7 +5168,7 @@ async function hardRevive(state) {
     return false;
   }
   await mutateState((draft) => {
-    requeueProcessingItems(draft);
+    requeueProcessingItems(draft, true);
     pushLog(draft, "warning", "سكربت الأتمتة انفصل عن تبويب الكونسول: الإضافة أعادت الاتصال وتستأنف الطابور تلقائيًا.");
     return draft;
   });
@@ -5155,7 +5191,7 @@ async function ensureContentScript(tabId) {
   await chrome.scripting.executeScript({ target: { tabId }, files: ["content-script.js"] });
   await new Promise((resolve) => setTimeout(resolve, 150));
   const response = await sendToTab(tabId, { type: "PING" });
-  if (!response?.success) throw new Error("لم يستجب سكربت الأتمتة في صفحة Search Console. أعد تحميل التبويب وحاول مجددًا.");
+  if (!response?.success) throw new Error("لم يستجب سكربت الأتمتة في صفحة Search Console بعد. الإضافة هتحاول تلقائيًا.");
 }
 async function recoverRunAfterGscNavigation(tabId) {
   if (recoveringNavigationTabs.has(tabId)) return;
@@ -5165,7 +5201,10 @@ async function recoverRunAfterGscNavigation(tabId) {
     if (current.runState.gscTabId !== tabId || current.runState.status !== "running" || !current.runState.runId) return;
     await ensureContentScript(tabId);
     const ping = await sendToTab(tabId, { type: "PING" });
-    if (ping.activeRunId === current.runState.runId) return;
+    if (ping.activeRunId === current.runState.runId) {
+      await clearRecovery(current.runState.runId);
+      return;
+    }
     const recovery = await mutateState((state) => {
       if (state.runState.gscTabId !== tabId || state.runState.status !== "running" || !state.runState.runId) return null;
       const item = state.queue.find((candidate) => candidate.status === "processing");
@@ -5192,15 +5231,12 @@ async function recoverRunAfterGscNavigation(tabId) {
     } else if (recovery) {
       await sendToTab(tabId, { type: "START_RUN", runId: recovery.runId });
     }
+    await clearRecovery(current.runState.runId);
   } catch (error) {
-    await mutateState((state) => {
-      if (state.runState.gscTabId !== tabId || state.runState.status !== "running") return;
-      requeueProcessingItems(state);
-      state.runState.status = "stopped";
-      state.runState.stopRequested = false;
-      state.runState.stoppedAt = Date.now();
-      pushLog(state, "error", `تعذر إعادة الاتصال بعد التنقل في Search Console: ${errorMessage(error)}`);
-    });
+    const current = await getState().catch(() => null);
+    if (current?.runState.gscTabId === tabId && current.runState.status === "running" && current.runState.runId) {
+      await deferRecovery(current.runState.runId, `تعذر إعادة الاتصال بعد التنقل في Search Console (${errorMessage(error)})`);
+    }
   } finally {
     recoveringNavigationTabs.delete(tabId);
   }
@@ -5397,13 +5433,11 @@ async function startQueue() {
     return state;
   } catch (error) {
     await mutateState((draft) => {
-      requeueProcessingItems(draft);
-      draft.runState.status = "stopped";
-      draft.runState.stopRequested = false;
-      draft.runState.stoppedAt = Date.now();
-      pushLog(draft, "error", `تعذر بدء أتمتة Search Console: ${errorMessage(error)}`);
+      if (draft.runState.runId === runId) pushLog(draft, "warning", `تعذر بدء الأتمتة الآن، والإضافة بتحاول تلقائيًا: ${errorMessage(error)}`);
+      return draft;
     });
-    throw new Error("تعذر بدء الأتمتة في تبويب Search Console. أعد تحميل التبويب وحاول مجددًا.", { cause: error });
+    await deferRecovery(runId, "تعذر بدء الأتمتة في تبويب Search Console");
+    return state;
   }
 }
 async function settleStoppedRun(runId, message) {
@@ -5747,12 +5781,15 @@ chrome.alarms.onAlarm.addListener((alarm) => {
       }
       const fresh = heartbeat && Date.now() - heartbeat < 1e5;
       if (fresh || waitActive) {
+        await clearRecovery(runId);
         try {
           await chrome.storage.session.remove("wd.suspect");
         } catch {
         }
         return;
       }
+      const pendingRecovery = await readRecovery(runId);
+      if (pendingRecovery && Date.now() < pendingRecovery.nextAt) return;
       let suspectSince = 0;
       try {
         const storedSuspect = await chrome.storage.session.get("wd.suspect");
@@ -5777,7 +5814,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
       if (ping && ping.success) {
         if (!ping.loopAlive) {
           await mutateState((draft) => {
-            const count = requeueProcessingItems(draft);
+            const count = requeueProcessingItems(draft, true);
             if (count > 0) pushLog(draft, "warning", `مشغّل الطابور كان متوقفًا داخل الصفحة: أُعيد ${count} رابط نشط إلى الانتظار والاستئناف تلقائيًا.`);
             return draft;
           });
@@ -5800,15 +5837,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
         }
         return;
       }
-      await mutateState((draft) => {
-        if (draft.runState.runId !== runId || draft.runState.status !== "running") return draft;
-        requeueProcessingItems(draft);
-        draft.runState.status = "stopped";
-        draft.runState.stopRequested = false;
-        draft.runState.stoppedAt = Date.now();
-        pushLog(draft, "error", "لم يصل نبض من سكربت الأتمتة في تبويب Search Console، وفشلت محاولة الإحياء التلقائي: أُوقف الطابور بأمان وأُعيد الرابط النشط إلى الانتظار.");
-        return draft;
-      });
+      await deferRecovery(runId, "لم يصل نبض من تبويب Search Console");
       void chrome.alarms.clear(alarm.name);
     } catch {
     }

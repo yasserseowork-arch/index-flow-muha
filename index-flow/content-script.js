@@ -46,6 +46,7 @@
   var POST_SUCCESS_RESUME_KEY = "__gscBulkIndexerPostSuccessResume";
   var PAGE_GRACE_MS = 8e3;
   var PAGE_LOADED_AT = Date.now();
+  var RECOVERY_WAIT_MS = 15e3;
   var UNHEALTHY_POLL_EVERY = 8;
   var ERROR_PAGE_NEEDLES = [
     "something went wrong",
@@ -888,7 +889,6 @@
     }
   }
   async function requestReopen(reason, runId) {
-    log("warning", `صفحة غير سليمة في تبويب الكونسول (${reason}): جارٍ إعادة الفتح والاستئناف التلقائي.`, runId);
     try {
       const response = await sendMessage({ type: "GSC_REOPEN_REQUEST", reason, runId });
       return Boolean(response?.reopened);
@@ -1018,19 +1018,32 @@
   async function runQueue(run, resumeWork) {
     let busyWaits = 0;
     let reportRejections = 0;
+    let recoveryNoticed = false;
     try {
       await waitForPostSuccessResume(run);
       run.loopAlive = true;
       while (!run.controller.signal.aborted && activeRun === run) {
         run.loopAlive = true;
         const health = pageHealth();
-        if (!health.healthy && health.reason === "login") {
-          log("error", "انتهت صلاحية تسجيل الدخول في تبويب الكونسول: سجّل الدخول ثم أعد التشغيل.", run.runId);
-          break;
-        }
-        if (!health.healthy) {
-          const reopened = await requestReopen(health.reason, run.runId);
-          if (reopened) break;
+        if (health.healthy) {
+          recoveryNoticed = false;
+        } else {
+          if (!recoveryNoticed) {
+            recoveryNoticed = true;
+            log(
+              "warning",
+              health.reason === "login"
+                ? "الجلسة محتاجة تسجيل دخول: الطابور مستني، وهيكمل تلقائيًا أول ما الصفحة ترجع."
+                : "الصفحة مش سليمة الآن: الإضافة بتنتظر وبتحاول تستعيدها تلقائيًا.",
+              run.runId
+            );
+          }
+          if (health.reason !== "login") {
+            const reopened = await requestReopen(health.reason, run.runId);
+            if (reopened) break;
+          }
+          await sleep(RECOVERY_WAIT_MS, run.controller.signal);
+          continue;
         }
         const resumed = resumeWork;
         resumeWork = void 0;
@@ -1052,7 +1065,14 @@
           continue;
         }
         busyWaits = 0;
-        const result = await processUrl(work.item, work.indexMode, run.controller.signal, run.runId, Boolean(resumed));
+        let result = await processUrl(work.item, work.indexMode, run.controller.signal, run.runId, Boolean(resumed));
+        if (result.outcome === "error" && !pageHealth().healthy) {
+          result = {
+            outcome: "canceled",
+            gscPageStatus: result.gscPageStatus,
+            reason: `الصفحة اتعطلت أثناء الفحص: الرابط رجع للطابور ويتعالج تلقائيًا: ${work.item.url}`
+          };
+        }
         lastReportedItemId = work.item.id;
         const reported = await sendMessage({
           type: "REPORT_RESULT",
