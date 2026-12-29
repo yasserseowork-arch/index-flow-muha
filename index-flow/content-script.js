@@ -1019,6 +1019,7 @@
     let busyWaits = 0;
     let reportRejections = 0;
     let recoveryNoticed = false;
+    let unreported = null;
     try {
       await waitForPostSuccessResume(run);
       run.loopAlive = true;
@@ -1065,6 +1066,7 @@
           continue;
         }
         busyWaits = 0;
+        unreported = { itemId: work.item.id, operationId: work.operationId };
         let result = await processUrl(work.item, work.indexMode, run.controller.signal, run.runId, Boolean(resumed));
         if (result.outcome === "error" && !pageHealth().healthy) {
           result = {
@@ -1085,11 +1087,13 @@
         if (!reported.success || !resultResponse?.success) {
           reportRejections += 1;
           if (reportRejections >= 3) break;
+          unreported = null;
           log("warning", "لم تُسجل نتيجة الرابط: إعادة المحاولة تلقائيًا.", run.runId);
           await sleep(1500, run.controller.signal);
           continue;
         }
         reportRejections = 0;
+        unreported = null;
         const delaySeconds = result.outcome === "skipped_mode" ? Math.max(SKIPPED_OPERATION_DELAY_SECONDS, resultResponse.delaySeconds) : Math.max(MIN_OPERATION_DELAY_SECONDS, resultResponse.delaySeconds);
         if (result.outcome === "accepted") {
           if (resultResponse.continueRunning) {
@@ -1111,6 +1115,22 @@
         log("error", `توقف مشغّل الطابور: ${errorMessage(error)}`, run.runId);
       }
     } finally {
+      if (unreported) {
+        try {
+          await sendMessage({
+            type: "REPORT_RESULT",
+            runId: run.runId,
+            operationId: unreported.operationId,
+            itemId: unreported.itemId,
+            result: {
+              outcome: "canceled",
+              gscPageStatus: "unknown",
+              reason: "توقفت الإضافة قبل تسجيل نتيجة الرابط: الرابط رجع لمكانه في الطابور."
+            }
+          }, 1);
+        } catch {
+        }
+      }
       run.loopAlive = false;
       if (activeRun === run) {
         activeRun = null;
