@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "116",
   "name": "IndexFlow",
-  "version": "1.35.4",
+  "version": "1.35.5",
   "description": "IndexFlow: طلب فهرسة جماعي لروابطك داخل Google Search Console من خريطة موقع أو ملف أو قائمة روابط مباشرة.",
   "permissions": [
     "sidePanel",
@@ -39,19 +39,10 @@
   "action": {
     "default_title": "IndexFlow: الفهرسة الجماعية",
     "default_icon": {
-      "72": "icons/icon-72x72.png",
-      "96": "icons/icon-96x96.png",
       "128": "icons/icon-128x128.png"
     }
   },
   "icons": {
-    "72": "icons/icon-72x72.png",
-    "96": "icons/icon-96x96.png",
-    "128": "icons/icon-128x128.png",
-    "144": "icons/icon-144x144.png",
-    "152": "icons/icon-152x152.png",
-    "192": "icons/icon-192x192.png",
-    "384": "icons/icon-384x384.png",
-    "512": "icons/icon-512x512.png"
+    "128": "icons/icon-128x128.png"
   }
 }
