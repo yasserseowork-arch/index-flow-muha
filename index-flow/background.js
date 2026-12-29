@@ -5679,8 +5679,14 @@ async function captureLinkShot(sourceUrl) {
   if (captureShotInFlight) return;
   captureShotInFlight = true;
   try {
-    const shot = await captureVisibleGscShot();
-    if (!shot) return;
+    const shot = await Promise.race([
+      captureVisibleGscShot(),
+      new Promise((resolve) => setTimeout(() => resolve(null), 20e3))
+    ]);
+    if (!shot) {
+      await appendLog("warning", "تعذر أخذ اللقطة في الوقت المحدد: الطابور مستمر بدونها.").catch(() => void 0);
+      return;
+    }
     await downloadShotFile(shot.dataUrl, sourceUrl);
   } catch (error) {
     try {
