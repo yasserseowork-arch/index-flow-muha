@@ -4266,23 +4266,75 @@ async function fetchAllSitemapUrls(rootUrl, fetchImpl = fetch) {
 
 var REDIRECT_CONCURRENCY = 8;
 var REDIRECT_TIMEOUT_MS = 1e4;
+var CANONICAL_READ_LIMIT_BYTES = 512 * 1024;
+async function readHtmlHead(response) {
+  const type = response.headers.get("content-type") || "";
+  if (!response.body || !/text\/html|application\/xhtml/i.test(type)) {
+    try { await response.body?.cancel(); } catch {}
+    return "";
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let text = "";
+  let total = 0;
+  try {
+    while (total < CANONICAL_READ_LIMIT_BYTES) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      text += decoder.decode(value, { stream: true });
+      if (/<\/head>|<body[\s>]/i.test(text)) break;
+    }
+  } finally {
+    try { await reader.cancel(); } catch {}
+  }
+  return text;
+}
+function findCanonicalUrl(html, pageUrl) {
+  const tag = html.match(/<link\b[^>]*\brel\s*=\s*["']?[^"'>]*\bcanonical\b[^>]*>/i);
+  if (!tag) return null;
+  const href = tag[0].match(/\bhref\s*=\s*["']([^"']+)["']/i);
+  if (!href) return null;
+  try {
+    const resolved = normalizeUrl(new URL(href[1].trim(), pageUrl).toString());
+    if (!resolved || new URL(resolved).hostname !== new URL(pageUrl).hostname) return null;
+    return resolved;
+  } catch {
+    return null;
+  }
+}
+async function probeStatus(url, signal) {
+  try {
+    const response = await fetch(url, { method: "GET", redirect: "follow", cache: "no-store", credentials: "omit", signal });
+    try { await response.body?.cancel(); } catch {}
+    return response.status;
+  } catch {
+    return 0;
+  }
+}
 async function resolveFinalUrl(rawUrl) {
   const asGiven = normalizeUrl(rawUrl);
   const normalized = queueKey(rawUrl);
   if (!normalized) return { url: null, status: 0 };
+  const target = asGiven ?? normalized;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REDIRECT_TIMEOUT_MS);
-  const options = (method) => ({ method, redirect: "follow", cache: "no-store", credentials: "omit", signal: controller.signal });
   try {
-    const target = asGiven ?? normalized;
-    let response = await fetch(target, options("HEAD"));
-    if (!response.ok && (response.status === 405 || response.status === 501 || response.status === 403)) {
-      response = await fetch(target, options("GET"));
-    }
+    const response = await fetch(target, { method: "GET", redirect: "follow", cache: "no-store", credentials: "omit", signal: controller.signal });
     const finalUrl = normalizeUrl(response.url || target) ?? normalized;
-    return { url: finalUrl, status: response.status };
+    if (!response.ok) {
+      try { await response.body?.cancel(); } catch {}
+      return { url: finalUrl, status: response.status, canonical: false };
+    }
+    const html = await readHtmlHead(response);
+    const canonical = findCanonicalUrl(html, finalUrl);
+    if (canonical && queueKey(canonical) !== queueKey(finalUrl)) {
+      const canonicalStatus = await probeStatus(canonical, controller.signal);
+      if (canonicalStatus >= 200 && canonicalStatus < 300) return { url: canonical, status: canonicalStatus, canonical: true };
+    }
+    return { url: finalUrl, status: response.status, canonical: false };
   } catch {
-    return { url: asGiven ?? normalized, status: 0 };
+    return { url: asGiven ?? normalized, status: 0, canonical: false };
   } finally {
     clearTimeout(timer);
   }
@@ -4300,7 +4352,7 @@ async function resolveRedirectsBatch(urls) {
   return results;
 }
 function summarizeRedirects(results, originals) {
-  const alive = results.filter((entry) => entry.status !== 404 && entry.status !== 410);
+  const alive = results.filter((entry) => entry.url && (entry.status === 0 || (entry.status >= 200 && entry.status < 300)));
   const deadCount = results.length - alive.length;
   let redirectCount = 0;
   for (let i = 0; i < results.length; i++) {
@@ -5267,7 +5319,7 @@ async function loadDirectUrls(urls) {
   const unique = [...new Set(urls.map((x) => String(x).trim()).filter((x) => /^https?:\/\//i.test(x)))];
   const resolvedList = await resolveRedirectsBatch(unique);
   const summary = summarizeRedirects(resolvedList, unique);
-  if (summary.redirectCount > 0 || summary.deadCount > 0) await appendLog("info", `تتبع التحويلات: ${summary.redirectCount} رابط حُدّث لوجهته النهائية، و${summary.deadCount} رابط ميت (404/410) تم استبعاده.`);
+  if (summary.redirectCount > 0 || summary.deadCount > 0) await appendLog("info", `تتبع التحويلات: ${summary.redirectCount} رابط حُدّث لوجهته النهائية، و${summary.deadCount} رابط غير شغال (ما ردّش بصفحة سليمة) تم استبعاده.`);
   const resolved = [...new Set(summary.alive.map((r) => r.url).filter(Boolean))];
   return mutateState((state) => {
     let refreshed = 0;
@@ -5323,7 +5375,7 @@ async function loadSitemap(sitemapUrl) {
   const resolvedList = await resolveRedirectsBatch(fetched.urls);
   const summary = summarizeRedirects(resolvedList, fetched.urls);
   if (summary.redirectCount > 0 || summary.deadCount > 0) {
-    await appendLog("info", `تتبع التحويلات: ${summary.redirectCount} رابط حُدّث لوجهته النهائية، و${summary.deadCount} رابط ميت (404/410) تم استبعاده.`);
+    await appendLog("info", `تتبع التحويلات: ${summary.redirectCount} رابط حُدّث لوجهته النهائية، و${summary.deadCount} رابط غير شغال (ما ردّش بصفحة سليمة) تم استبعاده.`);
   }
   const resolvedUrls = [...new Set(summary.alive.map((entry) => entry.url).filter(Boolean))];
   return mutateState((state) => {
