@@ -714,3 +714,82 @@ dialog.confirm-dialog p { color: var(--muted); font-size: 13px; line-height: 1.7
   .controls .btn-square { flex: 0 0 44px; }
   .brand-text small { display: none; }
 }
+
+/* ===== v1.34.2: top block, compact run section, mode row, original footer ===== */
+:root { --secondary: #FBBF24; }
+
+.stepper { align-items: center; padding: 14px 16px 12px; gap: 4px; }
+.wizard-step {
+  min-width: 56px; padding: 6px 8px; border-radius: 14px;
+  border: 1.5px solid transparent; transition: border-color .3s, background .3s;
+}
+.wizard-step .step-dot {
+  width: 30px; height: 30px; background: rgba(251, 191, 36, .06);
+  border: 1.5px solid rgba(251, 191, 36, .55); color: var(--gold); box-shadow: none;
+}
+.wizard-step .step-label { color: var(--muted); font-size: 11.5px; }
+.wizard-step.active {
+  border-color: var(--gold); background: rgba(251, 191, 36, .07);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, .10);
+}
+.wizard-step.active .step-dot { background: var(--gold-grad); border-color: var(--gold); color: #1a1202; box-shadow: 0 0 0 3px rgba(251, 191, 36, .25); }
+.wizard-step.active .step-label { color: var(--gold); font-weight: 800; }
+.wizard-step.complete .step-dot { background: rgba(251, 191, 36, .12); border-color: rgba(251, 191, 36, .8); color: var(--gold); }
+.wizard-step.complete .step-num { display: block; }
+.wizard-step.complete .step-check { display: none; }
+.wizard-step.complete .step-label { color: var(--text); }
+.step-line {
+  height: 1px; margin-top: 21px; max-width: 64px; min-width: 12px;
+  background: linear-gradient(90deg, rgba(251, 191, 36, .75), rgba(251, 191, 36, .15));
+}
+.step-line:has(+ .wizard-step.complete) { background: linear-gradient(90deg, rgba(251, 191, 36, .75), rgba(251, 191, 36, .15)); }
+
+.step-tag {
+  display: inline-flex; align-self: flex-start; align-items: center;
+  padding: 3px 12px; border-radius: 99px;
+  background: rgba(251, 191, 36, .12); border: 1px solid rgba(251, 191, 36, .35);
+  color: var(--gold); font-size: 11.5px; font-weight: 800;
+}
+.step-panel:has(> .sticker-float) > .step-head { padding-inline-start: 92px; padding-inline-end: 0; }
+.sticker-float { inset-inline-end: auto; inset-inline-start: 0; width: 80px; }
+.step-head h2 { font-size: 21px; }
+
+.dashboard-card { padding: 10px; gap: 8px; }
+.dashboard-card .card-head { gap: 6px; }
+.tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.tile { padding: 8px 4px; justify-items: center; text-align: center; gap: 0; }
+.tile .ic { width: 14px; height: 14px; margin: 0 0 2px; }
+.tile strong { font-size: 15px; }
+.tile small { font-size: 10px; line-height: 1.3; }
+
+.hero-card { padding: 12px 14px; gap: 8px; }
+.hero-top { gap: 10px; }
+.hero-text h2 { font-size: 17px; margin: 0; }
+.hero-text p { font-size: 11.5px; }
+.ring-wrap { width: 58px; height: 58px; }
+.ring-pct { font-size: 12px; }
+.progress-panel { gap: 4px; }
+.controls { gap: 6px; }
+.controls .btn { min-height: 40px; font-size: 13px; }
+.wait-progress { padding: 8px 10px; }
+
+.mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mode-card { padding: 10px 8px; gap: 4px; justify-items: start; }
+.mode-icon { width: 30px; height: 30px; }
+.mode-label { font-size: 12.5px; }
+.mode-sub { font-size: 10.5px; line-height: 1.5; }
+.mode-card { justify-items: center; text-align: center; }
+
+footer {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 2px 18px 18px; color: #909bad; font-size: 9px; text-align: center;
+}
+.app-footer { display: none; }
+.footer-credit { color: var(--secondary); font-weight: 800; letter-spacing: .04em; font-size: 10px; display: inline-flex; align-items: center; gap: 5px; }
+.linkedin-badge {
+  display: inline-grid; place-items: center; width: 16px; height: 16px; flex: 0 0 auto;
+  padding: 0; margin: 0; box-shadow: none; transform: none;
+  background: #053960; border-radius: 4px; transition: box-shadow .12s ease;
+}
+.linkedin-badge:hover { transform: none; box-shadow: 0 2px 6px rgba(5, 57, 96, .35); }
+.linkedin-badge svg { width: 11px; height: 11px; fill: #fff; stroke: none; }

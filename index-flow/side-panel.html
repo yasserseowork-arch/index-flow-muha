@@ -57,7 +57,7 @@
       <!-- ============ Tab 1: source ============ -->
       <section class="step-panel" aria-labelledby="sitemapTitle" data-wizard-step="1">
         <div class="step-head">
-          <span class="step-tag" data-i18n="sourceStep">01. المصدر</span>
+          <span class="step-tag">الخطوة 1 من 4</span>
           <h2 id="sitemapTitle">مصدر الروابط</h2>
           <p>خريطة موقع أو ملف أو لصق مباشر. الروابط المكررة تحذف تلقائيًا.</p>
         </div>
@@ -88,7 +88,7 @@
               <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/ui-sprite.svg#i-list"/></svg>
               <span data-i18n="directUrlsLabel">روابط مباشرة</span>
             </label>
-            <button id="loadExampleButton" class="btn-sample" type="button" data-i18n="loadExample" title="إضافة رابط تجريبي للمعاينة">مثال جاهز</button>
+            <button id="loadExampleButton" class="btn-sample" type="button" data-i18n="loadExample" title="إضافة رابط تجريبي للمعاينة" hidden>مثال جاهز</button>
           </div>
           <textarea id="directUrls" dir="ltr" rows="3" placeholder="https://example.com/page-1&#10;https://example.com/page-2" data-i18n-placeholder="directUrlsPlaceholder" spellcheck="false"></textarea>
           <small class="field-hint" data-i18n="directUrlsHint">رابط واحد في كل سطر: TXT أو CSV أو JSON.</small>
@@ -128,7 +128,7 @@
       <!-- ============ Tab 2: review ============ -->
       <section class="step-panel" aria-labelledby="conversionTitle" data-wizard-step="2" hidden>
         <div class="step-head">
-          <span class="step-tag" data-i18n="loadStep">02. المراجعة</span>
+          <span class="step-tag">الخطوة 2 من 4</span>
           <h2>الروابط جاهزة</h2>
           <p>راجع القائمة ثم تابع للإعدادات، أو أضف روابط أخرى.</p>
         </div>
@@ -181,7 +181,7 @@
       <!-- ============ Tab 3: settings ============ -->
       <section class="step-panel" aria-labelledby="settingsTitle" data-wizard-step="3" hidden>
         <div class="step-head">
-          <span class="step-tag" data-i18n="rulesStep">03. الإعدادات</span>
+          <span class="step-tag">الخطوة 3 من 4</span>
           <h2 id="settingsTitle">إعدادات التشغيل</h2>
           <p>وضع الفهرسة والوقت بين كل رابط والذي بعده.</p>
         </div>
@@ -264,11 +264,16 @@
 
       <!-- ============ Tab 4: run ============ -->
       <section class="step-panel" aria-labelledby="runTitle" data-wizard-step="4" hidden>
+        <img class="sticker-float" src="icons/ai/chart.png" width="200" height="190" decoding="async" alt="" aria-hidden="true">
+        <div class="step-head">
+          <span class="step-tag">الخطوة 4 من 4</span>
+          <h2>التشغيل</h2>
+          <p>تابع التقدم، ووقف لو حبيت من غير ما تفقد اللي اتعمل.</p>
+        </div>
         <div class="hero-card">
           <div class="hero-top">
             <div class="hero-text">
               <div class="run-heading-row">
-                <span class="step-tag light" data-i18n="runStep">04. التشغيل</span>
                 <span id="runEta" class="count-badge elapsed-badge" hidden></span>
                 <span id="runElapsed" class="count-badge elapsed-badge" hidden></span>
               </div>
@@ -444,12 +449,9 @@
       </button>
     </div>
 
-    <footer class="app-footer">
+    <footer>
       <span data-i18n="copyright">© 2026 IndexFlow. جميع الحقوق محفوظة.</span>
-      <a class="linkedin-badge credit" href="https://www.linkedin.com/in/muhammed-yasser-seo-specialist/" target="_blank" rel="noopener" aria-label="بروفايل لينكدإن: Muhammed Yasser" title="بروفايل لينكدإن">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-        <span dir="ltr">By: <b>Muhammed Yasser</b></span>
-      </a>
+      <span class="footer-credit" dir="ltr"><a class="linkedin-badge" href="https://www.linkedin.com/in/muhammed-yasser-seo-specialist/" target="_blank" rel="noopener" aria-label="بروفايل لينكدإن: Muhammed Yasser" title="بروفايل لينكدإن: Muhammed Yasser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg></a><span>By: Muhammed Yasser</span></span>
     </footer>
   </div>
 
