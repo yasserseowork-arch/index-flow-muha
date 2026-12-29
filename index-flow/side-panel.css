@@ -1177,3 +1177,7 @@ textarea { min-height: 80px; margin-top: 10px; }
 .estimate-card { padding: 10px 12px; }
 .automation-note { padding: 10px 12px; align-items: center; }
 .automation-note p { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+
+/* ===== v1.35.3: darker base background ===== */
+:root { --bg: #0A1120; }
+html, body { background: var(--bg); }
