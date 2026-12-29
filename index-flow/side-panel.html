@@ -136,6 +136,21 @@
           <div class="stat-cell"><span class="stat-dot sd-green"></span><strong id="statValid">0</strong><small data-i18n="statValid">صالحة للإرسال</small></div>
         </div>
 
+        <div id="addMoreWrap" class="add-more-wrap" hidden>
+          <button id="addMoreLinksButton" class="btn btn-addmore" type="button" aria-expanded="false" aria-controls="addMorePanel">
+            <span data-i18n="addMoreLinks">إضافة روابط إضافية</span>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/ui-sprite.svg#i-plus"/></svg>
+          </button>
+          <div id="addMorePanel" class="add-more-panel" hidden>
+            <label for="extraLinksInput" data-i18n="extraLinksHint">نسيت رابط؟ الصقه هنا، وهيتضاف للطابور الحالي من غير ما يتأثر اللي موجود.</label>
+            <textarea id="extraLinksInput" dir="ltr" rows="3" placeholder="https://example.com/page-3&#10;https://example.com/page-4" data-i18n-placeholder="extraLinksPlaceholder" spellcheck="false" autocomplete="off"></textarea>
+            <div class="btn-row">
+              <button id="confirmExtraLinksButton" class="btn btn-primary grow" type="button" data-i18n="confirmExtraLinks">إضافة للطابور</button>
+              <button id="cancelExtraLinksButton" class="btn btn-ghost grow" type="button" data-i18n="cancel">إلغاء</button>
+            </div>
+          </div>
+        </div>
+
         <section id="conversionCard" class="card conversion-card" aria-labelledby="conversionTitle" data-status="idle" hidden>
           <div id="conversionIcon" class="conversion-icon" aria-hidden="true">
             <svg class="ic" viewBox="0 0 24 24"><use href="icons/ui-sprite.svg#i-loader-circle"/></svg>
@@ -156,20 +171,6 @@
             </div>
             <div class="metric-chips" id="discoveryMetrics"></div>
             <p id="discoveryWarning" class="summary-warning" hidden></p>
-          </div>
-          <div id="addMoreWrap" class="add-more-wrap" hidden>
-            <button id="addMoreLinksButton" class="btn btn-addmore" type="button" aria-expanded="false" aria-controls="addMorePanel">
-              <span data-i18n="addMoreLinks">إضافة روابط إضافية</span>
-              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/ui-sprite.svg#i-plus"/></svg>
-            </button>
-            <div id="addMorePanel" class="add-more-panel" hidden>
-              <label for="extraLinksInput" data-i18n="extraLinksHint">نسيت رابط؟ الصقه هنا، وهيتضاف للطابور الحالي من غير ما يتأثر اللي موجود.</label>
-              <textarea id="extraLinksInput" dir="ltr" rows="3" placeholder="https://example.com/page-3&#10;https://example.com/page-4" data-i18n-placeholder="extraLinksPlaceholder" spellcheck="false" autocomplete="off"></textarea>
-              <div class="btn-row">
-                <button id="confirmExtraLinksButton" class="btn btn-primary grow" type="button" data-i18n="confirmExtraLinks">إضافة للطابور</button>
-                <button id="cancelExtraLinksButton" class="btn btn-ghost grow" type="button" data-i18n="cancel">إلغاء</button>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -222,7 +223,7 @@
             </div>
           </div>
           <p class="field-hint" data-i18n="indexDelayHint">الحد الأدنى 10 ثوانٍ لحماية طلباتك من الرفض.</p>
-          <div class="delay-slider">
+          <div class="delay-slider" hidden>
             <input id="indexDelayRange" type="range" min="10" max="600" step="5" aria-label="الفاصل بين العمليات بالثواني">
                       </div>
           <div class="delay-presets" role="group" aria-label="اختيار سريع للفاصل">
@@ -242,15 +243,7 @@
 
         <div class="automation-note">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/ui-sprite.svg#i-info"/></svg>
-          <div>
-            <strong data-i18n="timingTitle">سلوك الانتظار والتوقف</strong>
-            <ul>
-              <li data-i18n="customIndexDelayNote">كل عملية تنتظر الفاصل الذي حددته، ناجحة أو فاشلة.</li>
-              <li data-i18n="skipDelayNote">عند التخطي: انتظار 10 ثوانٍ فقط قبل الرابط التالي.</li>
-              <li data-i18n="customLimitDelayNote">عند انتهاء الحصة يتوقف الطابور تمامًا حتى تتجدد الحصة عند منتصف الليل.</li>
-              <li data-i18n="successReturnNote">بين الروابط: عودة للصفحة الرئيسية قبل التالي. عند الانتهاء: تبقى على آخر نتيجة.</li>
-            </ul>
-          </div>
+          <p data-i18n="customLimitDelayNote">عند انتهاء الحصة يتوقف الطابور تمامًا حتى تتجدد الحصة عند منتصف الليل.</p>
         </div>
       </section>
 
