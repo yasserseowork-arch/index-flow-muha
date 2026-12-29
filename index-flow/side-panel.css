@@ -1125,3 +1125,20 @@ textarea { min-height: 80px; margin-top: 10px; }
 .action-bar { padding: 12px 14px; gap: 8px; }
 .action-bar .btn { min-height: 42px; }
 .input-wrap input, .search input { padding-inline-start: 36px; }
+
+/* ===== v1.34.7: step heading and visual hierarchy ===== */
+.step-head { justify-items: start; }
+.step-tag { justify-self: start; width: max-content; max-width: 100%; }
+.step-head h2 { font-size: 17px; font-weight: 800; letter-spacing: -.1px; }
+.step-head p { max-width: 36ch; color: #8ea0ba; }
+.card { background: linear-gradient(180deg, #17243f 0%, #111c33 100%); }
+.card:hover { border-color: #2c3f5f; }
+.card-title { font-size: 13px; font-weight: 800; }
+.card-title .ic { color: var(--gold); }
+.field-label { color: #e5ecf6; }
+.field-hint { color: #7f91ab; }
+.btn-primary { font-weight: 800; }
+.btn-ghost { background: #16233c; border-color: #2a3c5c; }
+.queue-item { background: #17233d; border-color: #21324f; }
+.queue-item:hover { border-color: #2e4468; }
+.stat-cell, .tile { background: #15213a; }
