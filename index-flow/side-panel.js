@@ -892,7 +892,7 @@ function createQueueRow(item, absoluteIndex) {
   copyBtn.className = "icon-button row-copy";
   copyBtn.setAttribute("aria-label", t("copyUrl"));
   copyBtn.title = t("copyUrl");
-  copyBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
+  copyBtn.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/ui-sprite.svg#i-copy"/></svg>';
   copyBtn.addEventListener("click", () => {
     void navigator.clipboard.writeText(item.url).then(() => showToast(t("urlCopied")), () => showToast(t("copyFailed"), "error"));
   });
