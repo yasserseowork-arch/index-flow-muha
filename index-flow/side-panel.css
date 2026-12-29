@@ -1142,3 +1142,8 @@ textarea { min-height: 80px; margin-top: 10px; }
 .queue-item { background: #17233d; border-color: #21324f; }
 .queue-item:hover { border-color: #2e4468; }
 .stat-cell, .tile { background: #15213a; }
+
+/* ===== v1.35.0: merged review and settings step ===== */
+.sub-head { display: grid; gap: 6px; margin: 22px 0 14px; padding-top: 18px; border-top: 1px solid #21324f; }
+.sub-head h3 { margin: 0; font-size: 16px; font-weight: 800; color: #f1f5fb; }
+.sub-head p { margin: 0; font-size: 13px; color: #8ea0ba; }

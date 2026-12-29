@@ -644,7 +644,7 @@ function renderHeader() {
   if (total > 0) ui.headerQueueCount.textContent = t("queueCount", { count: total.toLocaleString(activeLanguage) });
 }
 function setWizardStep(step) {
-  if (step < 1 || step > 4) return;
+  if (step < 1 || step > 3) return;
   if (step === 2 && conversionStatus === "idle") return;
   if (step >= 3 && !state.discovery) return;
   wizardStep = step;
@@ -691,7 +691,7 @@ function renderWizard() {
     const step = Number(button.dataset.step);
     button.classList.toggle("active", step === wizardStep);
     button.classList.toggle("complete", step < wizardStep);
-    button.disabled = step === 2 ? conversionStatus === "idle" : step >= 3 ? !state.discovery : false;
+    button.disabled = step === 2 ? conversionStatus === "idle" : step === 3 ? !state.discovery : false;
     if (step === wizardStep) button.setAttribute("aria-current", "step");
     else button.removeAttribute("aria-current");
   }
@@ -699,14 +699,14 @@ function renderWizard() {
   const hasSitemapValue = Boolean(ui.sitemapUrl.value.trim());
   const hasDirectValue = parseDirectLinks(ui.directUrls.value).length > 0;
   const bothSourcesOnStepOne = wizardStep === 1 && hasSitemapValue && hasDirectValue;
-  ui.wizardNextButton.hidden = wizardStep === 4 || wizardStep === 1 && !bothSourcesOnStepOne;
+  ui.wizardNextButton.hidden = wizardStep === 3 || wizardStep === 1 && !bothSourcesOnStepOne;
   ui.wizardNextButton.disabled = busyAction !== null || wizardStep === 2 && conversionStatus !== "success";
-  if (wizardStep === 3) {
+  if (wizardStep === 2) {
     const pendingCount = state.queue.filter((item) => item.status === "pending").length;
     const estimateMinutes = Math.max(1, Math.round(pendingCount * (state.settings.delaySeconds + 25) / 60));
     ui.settingsEstimate.textContent = pendingCount > 0 ? `حوالي ${formatEtaMinutes(estimateMinutes)}` : "0 دقيقة";
   }
-  ui.wizardNextText.textContent = wizardStep === 1 ? t("loadAll") : wizardStep === 2 ? t("continueToSettings") : t("next");
+  ui.wizardNextText.textContent = wizardStep === 1 ? t("loadAll") : wizardStep === 2 ? t("wizardIndexing") : t("next");
 }
 function renderConversion() {
   ui.conversionCard.dataset.status = conversionStatus;
@@ -1381,7 +1381,6 @@ function bindEvents() {
   ui.wizardNextButton.addEventListener("click", () => {
     if (wizardStep === 1) void handlePrimaryLoad("auto");
     else if (wizardStep === 2) setWizardStep(3);
-    else if (wizardStep === 3) setWizardStep(4);
   });
   ui.startButton.addEventListener("click", () => void runAction("start"));
   ui.stopButton.addEventListener("click", () => void runAction("stop"));
@@ -1418,7 +1417,7 @@ function bindEvents() {
     const applyFilter = () => {
       ui.queueFilter.value = card.dataset.filter;
       queuePage = 1;
-      if (wizardStep !== 4) setWizardStep(4);
+      if (wizardStep !== 3) setWizardStep(3);
       renderQueue();
     };
     card.addEventListener("click", applyFilter);
@@ -1497,7 +1496,8 @@ async function initialize() {
     const previewConversion = params.get("conversion");
     conversionStatus = previewConversion === "loading" ? "loading" : previewConversion === "error" ? "error" : "success";
     conversionError = conversionStatus === "error" ? "تعذر تحميل الروابط." : "";
-    wizardStep = params.get("step") === "1" ? 1 : params.get("step") === "2" ? 2 : params.get("step") === "3" ? 3 : 4;
+    const previewStep = Number(params.get("step"));
+    wizardStep = previewStep === 1 ? 1 : previewStep === 2 || previewStep === 3 ? 2 : 3;
     await initLanguage();
     return;
   }
@@ -1514,7 +1514,7 @@ async function initialize() {
     if (!response.success || !response.state) throw new Error(response.error ?? "تعذر تحميل حالة الإضافة.");
     state = response.state;
     conversionStatus = state.discovery ? "success" : "idle";
-    wizardStep = state.runState.status === "running" || state.runState.status === "stopping" || state.runState.status === "completed" ? 4 : state.discovery ? 3 : 1;
+    wizardStep = state.runState.status === "running" || state.runState.status === "stopping" || state.runState.status === "completed" ? 3 : state.discovery ? 2 : 1;
     await initLanguage();
     try {
       const aboutFlag = await chrome.storage.local.get("ui.aboutShown");

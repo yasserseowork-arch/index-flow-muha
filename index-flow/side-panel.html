@@ -45,11 +45,6 @@
       <span class="step-line" aria-hidden="true"></span>
       <button class="wizard-step step" type="button" data-step="3">
         <span class="step-dot"><span class="step-num">3</span><svg class="step-check ic" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/ui-sprite.svg#i-check"/></svg></span>
-        <span class="step-label" data-i18n="wizardRun">الإعدادات</span>
-      </button>
-      <span class="step-line" aria-hidden="true"></span>
-      <button class="wizard-step step" type="button" data-step="4">
-        <span class="step-dot"><span class="step-num">4</span><svg class="step-check ic" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/ui-sprite.svg#i-check"/></svg></span>
         <span class="step-label" data-i18n="wizardIndexing">التشغيل</span>
       </button>
     </nav>
@@ -58,7 +53,7 @@
       <!-- ============ Tab 1: source ============ -->
       <section class="step-panel" aria-labelledby="sitemapTitle" data-wizard-step="1">
         <div class="step-head">
-          <span class="step-tag">الخطوة 1 من 4</span>
+          <span class="step-tag">الخطوة 1 من 3</span>
           <h2 id="sitemapTitle">مصدر الروابط</h2>
           <p>خريطة موقع أو ملف أو لصق مباشر. الروابط المكررة تحذف تلقائيًا.</p>
         </div>
@@ -129,7 +124,7 @@
       <!-- ============ Tab 2: review ============ -->
       <section class="step-panel" aria-labelledby="conversionTitle" data-wizard-step="2" hidden>
         <div class="step-head">
-          <span class="step-tag">الخطوة 2 من 4</span>
+          <span class="step-tag">الخطوة 2 من 3</span>
           <h2>الروابط جاهزة</h2>
           <p>راجع القائمة ثم تابع للإعدادات، أو أضف روابط أخرى.</p>
         </div>
@@ -177,15 +172,12 @@
             </div>
           </div>
         </section>
-      </section>
 
-      <!-- ============ Tab 3: settings ============ -->
-      <section class="step-panel" aria-labelledby="settingsTitle" data-wizard-step="3" hidden>
-        <div class="step-head">
-          <span class="step-tag">الخطوة 3 من 4</span>
-          <h2 id="settingsTitle">إعدادات التشغيل</h2>
+        <div class="sub-head">
+          <h3 id="settingsTitle">إعدادات التشغيل</h3>
           <p>وضع الفهرسة والوقت بين كل رابط والذي بعده.</p>
         </div>
+
 
         <div class="card mode-parent">
           <span class="field-label">
@@ -232,8 +224,7 @@
           <p class="field-hint" data-i18n="indexDelayHint">الحد الأدنى 10 ثوانٍ لحماية طلباتك من الرفض.</p>
           <div class="delay-slider">
             <input id="indexDelayRange" type="range" min="10" max="600" step="5" aria-label="الفاصل بين العمليات بالثواني">
-            <div class="range-scale" aria-hidden="true"><span>10 ث</span><span>5 د</span><span>10 د</span></div>
-          </div>
+                      </div>
           <div class="delay-presets" role="group" aria-label="اختيار سريع للفاصل">
             <button class="delay-preset" type="button" data-delay="10">10 ثوانٍ</button>
             <button class="delay-preset" type="button" data-delay="15">15 ثانية</button>
@@ -264,10 +255,10 @@
       </section>
 
       <!-- ============ Tab 4: run ============ -->
-      <section class="step-panel" aria-labelledby="runTitle" data-wizard-step="4" hidden>
+      <section class="step-panel" aria-labelledby="runTitle" data-wizard-step="3" hidden>
         <img class="sticker-float" src="icons/ai/chart.png" width="200" height="190" decoding="async" alt="" aria-hidden="true">
         <div class="step-head">
-          <span class="step-tag">الخطوة 4 من 4</span>
+          <span class="step-tag">الخطوة 3 من 3</span>
           <h2>التشغيل</h2>
           <p>تابع التقدم، ووقف لو حبيت من غير ما تفقد اللي اتعمل.</p>
         </div>
@@ -360,7 +351,7 @@
       </section>
 
       <!-- ============ Queue: shown on steps 2 and 4 ============ -->
-      <section class="card queue-card" aria-labelledby="queueTitle" data-wizard-step="2 4" hidden>
+      <section class="card queue-card" aria-labelledby="queueTitle" data-wizard-step="2 3" hidden>
         <div class="card-head">
           <span class="card-title">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/ui-sprite.svg#i-list"/></svg>
@@ -413,7 +404,7 @@
       </section>
 
       <!-- ============ Log: step 4 ============ -->
-      <section class="card log-card" aria-labelledby="logTitle" data-wizard-step="4" hidden>
+      <section class="card log-card" aria-labelledby="logTitle" data-wizard-step="3" hidden>
         <div class="card-head">
           <span class="card-title">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/ui-sprite.svg#i-activity"/></svg>
