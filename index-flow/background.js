@@ -5388,7 +5388,6 @@ async function startQueue() {
       startedAt: Date.now()
     };
     draft.completionNotice = void 0;
-    draft.completionShot = void 0;
     pushLog(draft, "success", `بدأ الطابور بـ ${draft.stats.pending} رابطًا في الانتظار.`);
     return draft;
   });
@@ -5555,19 +5554,14 @@ async function reportResult(message, sender) {
     const level = message.result.outcome === "accepted" ? "success" : message.result.outcome === "error" ? "error" : message.result.outcome === "quota" || message.result.outcome === "canceled" ? "warning" : "info";
     pushLog(state, level, message.result.reason);
     if (state.runState.status === "completed") pushLog(state, "success", "اكتمل الطابور.");
-    const shotItem = state.queue.find((candidate) => candidate.id === message.itemId);
-    const firstLinkDone = Boolean(state.runState.firstShotDone);
-    if (applied.accepted) state.runState.firstShotDone = true;
     return {
       success: true,
       continueRunning: applied.continueRunning,
       delaySeconds: getOperationDelaySeconds(message.result.outcome, state.settings.delaySeconds, state.settings.limitDelaySeconds),
-      shotUrl: applied.accepted && !firstLinkDone && shotItem ? shotItem.url : "",
       completionAt: state.completionNotice?.at ?? 0,
       completionNotified: state.completionNotifiedAt ?? 0
     };
   });
-  if (out.success && out.shotUrl) await captureLinkShot(out.shotUrl);
   await notifyCompletionOnce(out.completionAt, out.completionNotified);
   return out;
 }
@@ -5592,109 +5586,6 @@ async function notifyCompletionOnce(at, notified) {
       priority: 2
     });
   } catch {
-  }
-}
-var captureShotInFlight = false;
-function makeShotStamp() {
-  const now = new Date();
-  const pad = (value) => String(value).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-}
-async function captureVisibleGscShot() {
-  const state = await getState();
-  const tabId = state.runState.gscTabId;
-  if (tabId === void 0) {
-    await appendLog("warning", "تعذر لقطة شاشة: مفيش تبويب Search Console مسجّل، هتتخطى لو فتحت اللوحة خلال 10 دقائق.");
-    return null;
-  }
-  let tab;
-  try {
-    tab = await chrome.tabs.get(tabId);
-  } catch {
-    await appendLog("warning", "تعذر أخذ لقطة شاشة: تبويب Search Console لم يعد متاحًا.");
-    return null;
-  }
-  if (!tab || !isGscUrl(tab.url)) {
-    await appendLog("warning", "تعذر أخذ لقطة شاشة: التبويب لم يعد على صفحة Search Console.");
-    return null;
-  }
-  try {
-    await Promise.race([
-      sendToTab(tabId, { type: "SCROLL_TOP" }),
-      new Promise((resolve) => setTimeout(resolve, 1500))
-    ]);
-  } catch {
-  }
-  let wasActive = false;
-  try {
-    const actives = await chrome.tabs.query({ active: true, windowId: tab.windowId });
-    wasActive = actives[0]?.id === tabId;
-  } catch {
-  }
-  let dataUrl = null;
-  for (let attempt = 0; attempt < 3 && !dataUrl; attempt += 1) {
-    try {
-      if (!wasActive) {
-        await chrome.tabs.update(tabId, { active: true });
-        if (tab.windowId !== void 0) {
-          try {
-            await chrome.windows.update(tab.windowId, { focused: true });
-          } catch {
-          }
-        }
-        wasActive = true;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 700));
-      dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "jpeg", quality: 88 });
-    } catch {
-      dataUrl = null;
-      await new Promise((resolve) => setTimeout(resolve, 500));
-    }
-  }
-  if (!dataUrl) {
-    await appendLog("warning", "تعذر أخذ لقطة بعد 3 محاولات: الصفحة مش مستقرة، هتتكرر مع الرابط اللي بعده.");
-    return null;
-  }
-  return { dataUrl, pageUrl: tab.url };
-}
-async function downloadShotFile(dataUrl, sourceUrl) {
-  const filename = `indexflow-last-page-${makeShotStamp()}.jpg`;
-  if (!chrome.downloads?.download) {
-    await appendLog("warning", "إذن التنزيلات غير مفعّل: افتح chrome://extensions واضغط زر التحديث عشان اللقطة تتنزّل فورًا. اللقطة محفوظة داخل الإضافة.");
-    return;
-  }
-  try {
-    await chrome.downloads.download({
-      url: dataUrl,
-      filename,
-      saveAs: false,
-      conflictAction: "uniquify"
-    });
-    await appendLog("success", `تم تنزيل اللقطة${sourceUrl ? ` لـ ${sourceUrl}` : ""} إلى مجلد التنزيلات: ${filename}`);
-  } catch (error) {
-    await appendLog("warning", `تم حفظ اللقطة داخل الإضافة لكن تعذر تنزيلها (${errorMessage(error)}): نزّلها من زر «تحميل اللقطة» في إشعار الانتهاء.`);
-  }
-}
-async function captureLinkShot(sourceUrl) {
-  if (captureShotInFlight) return;
-  captureShotInFlight = true;
-  try {
-    const shot = await Promise.race([
-      captureVisibleGscShot(),
-      new Promise((resolve) => setTimeout(() => resolve(null), 20e3))
-    ]);
-    if (!shot) {
-      await appendLog("warning", "تعذر أخذ اللقطة في الوقت المحدد: الطابور مستمر بدونها.").catch(() => void 0);
-      return;
-    }
-    await downloadShotFile(shot.dataUrl, sourceUrl);
-  } catch (error) {
-    try {
-      await appendLog("warning", `تعذر تنفيذ لقطة الشاشة: ${errorMessage(error)}`);
-    } catch {
-    }
-  } finally {
-    captureShotInFlight = false;
   }
 }
 async function handleMessage(message, sender) {

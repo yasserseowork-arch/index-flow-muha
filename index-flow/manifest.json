@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "minimum_chrome_version": "116",
   "name": "IndexFlow",
-  "version": "1.26.0",
-  "description": "IndexFlow — طلب فهرسة جماعي لروابطك داخل Google Search Console من خريطة موقع أو ملف أو قائمة روابط مباشرة.",
+  "version": "1.27.0",
+  "description": "IndexFlow: طلب فهرسة جماعي لروابطك داخل Google Search Console من خريطة موقع أو ملف أو قائمة روابط مباشرة.",
   "permissions": [
     "sidePanel",
     "storage",
@@ -11,7 +11,6 @@
     "scripting",
     "alarms",
     "notifications",
-    "downloads",
     "unlimitedStorage"
   ],
   "host_permissions": [
@@ -38,7 +37,7 @@
     "default_path": "side-panel.html"
   },
   "action": {
-    "default_title": "IndexFlow — الفهرسة الجماعية",
+    "default_title": "IndexFlow: الفهرسة الجماعية",
     "default_icon": {
       "72": "icons/icon-72x72.png",
       "96": "icons/icon-96x96.png",

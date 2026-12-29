@@ -111,7 +111,7 @@ var fallbackDictionary = {
   "delayHint": "انتظر بين طلبات Search Console.",
   "timingTitle": "سلوك الانتظار والتوقف",
   "skipDelayNote": "عند التخطي: انتظار 10 ثوانٍ فقط قبل الرابط التالي.",
-  "successReturnNote": "بين الروابط: عودة للصفحة الرئيسية قبل التالي. عند الانتهاء: تبقى على آخر نتيجة وتؤخذ لقطة.",
+  "successReturnNote": "بين الروابط: عودة للصفحة الرئيسية قبل التالي. عند الانتهاء: تبقى على آخر نتيجة.",
   "seconds": "ثانية",
   "runStep": "04 · التشغيل",
   "runTitle": "جاهز",
@@ -242,9 +242,7 @@ var fallbackDictionary = {
   "aboutOk": "فهمت",
   "aboutButton": "عن الإضافة",
   "directLoadingTitle": "جارٍ قراءة الروابط",
-  "directLoadingBody": "جارٍ تجهيز الروابط وحذف المكرر وتتبع التحويلات...",
-  "completionShotCaption": "لقطة شاشة لصفحة آخر نتيجة: {url}",
-  "completionShotDownload": "تحميل اللقطة"
+  "directLoadingBody": "جارٍ تجهيز الروابط وحذف المكرر وتتبع التحويلات..."
 };
 var activeLanguage = "ar";
 var languageReady = false;
@@ -324,10 +322,6 @@ var ui = {
   completionDialog: element("completionDialog"),
   completionDialogClose: element("completionDialogClose"),
   completionCopyLinks: element("completionCopyLinks"),
-  completionShotWrap: element("completionShotWrap"),
-  completionShotImage: element("completionShotImage"),
-  completionShotCaption: element("completionShotCaption"),
-  completionShotDownload: element("completionShotDownload"),
   aboutDialog: element("aboutDialog"),
   aboutAvatar: element("aboutAvatar"),
   aboutClose: element("aboutClose"),
@@ -923,18 +917,6 @@ function maybeShowCompletionDialog() {
   });
   if (!ui.completionDialog.open && typeof ui.completionDialog.showModal === "function") ui.completionDialog.showModal();
 }
-function renderCompletionShot() {
-  const shot = state.completionShot;
-  const notice = state.completionNotice;
-  const visible = Boolean(shot && notice && shot.at === notice.at && shot.dataUrl);
-  ui.completionShotWrap.hidden = !visible;
-  if (!visible) return;
-  if (ui.completionShotImage.getAttribute("src") !== shot.dataUrl) {
-    ui.completionShotImage.src = shot.dataUrl;
-    ui.completionShotDownload.href = shot.dataUrl;
-  }
-  ui.completionShotCaption.textContent = t("completionShotCaption", { url: shot.url ?? "" });
-}
 function maybeShowQuotaDialog() {
   const notice = state.quotaNotice;
   if (!notice || !Number.isFinite(notice.at) || notice.at === lastQuotaNoticeShown) return;
@@ -963,7 +945,6 @@ function render() {
   renderQueue();
   renderLogs();
   renderWizard();
-  renderCompletionShot();
 }
 async function applyResponse(response, successMessage) {
   if (!response.success) throw new Error(response.error ?? t("actionFailed"));
