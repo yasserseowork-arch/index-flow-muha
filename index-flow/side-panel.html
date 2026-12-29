@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="dark">
   <title data-i18n="appTitle">الفهرسة الجماعية لروابط جوجل · IndexFlow</title>
   <link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -45,30 +45,56 @@
       </nav>
 
       <section class="hero-card" aria-labelledby="sitemapTitle" data-wizard-step="1">
-        <div class="section-heading">
-          <div>
-            <span class="step-label" data-i18n="sourceStep">01 · المصدر</span>
-            <h2 id="sitemapTitle" data-i18n="loadTitle">مصدر الروابط</h2>
-            <p data-i18n="sourceIntro">حدّد مصدر الروابط: خريطة موقع، ملف، أو لصق مباشر.</p>
-          </div>
-          <span class="source-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 5h7v4H4V5Zm9 0h7v4h-7V5ZM4 15h7v4H4v-4Zm9 0h7v4h-7v-4ZM7.5 9v3h9V9M12 12v3"/></svg>
-          </span>
+        <div class="hero-top">
+          <span class="step-label" data-i18n="sourceStep">الخطوة 1 من 4</span>
+          <span class="hero-rocket" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 4.5c2.8-.6 4.9.2 5 .3.1.1.9 2.2.3 5L13 17l-4-4 5.5-8.5Z"/><path d="M9 15l-3 3m2-7-2 2m9 3-1 4 2-2"/><circle cx="14.5" cy="9.5" r="1.4"/></svg></span>
+        </div>
+        <h2 id="sitemapTitle" data-i18n="loadTitle">روابطك</h2>
+        <p class="hero-sub" data-i18n="sourceIntro">الصق روابط، أو رابط خريطة موقع، أو ارفع ملف، كله من نفس المكان.</p>
+        <div class="source-cards" role="group" aria-label="طرق الإضافة">
+          <button class="source-card" type="button" data-source="paste">
+            <span class="source-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1"/></svg></span>
+            <strong data-i18n="sourcePaste">لصق مباشر</strong>
+            <small data-i18n="sourcePasteHint">روابط</small>
+          </button>
+          <button class="source-card" type="button" data-source="file">
+            <span class="source-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0 4 4m-4-4-4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+            <strong data-i18n="sourceFile">رفع ملف</strong>
+            <small data-i18n="sourceFileHint">txt · csv · json</small>
+          </button>
+          <button class="source-card" type="button" data-source="sitemap">
+            <span class="source-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/></svg></span>
+            <strong data-i18n="sourceSitemap">خريطة موقع</strong>
+            <small>sitemap.xml</small>
+          </button>
         </div>
         <form id="sitemapForm" class="sitemap-form">
-          <label for="sitemapUrl" data-i18n="sitemapLabel">رابط خريطة الموقع</label>
-          <div class="input-action-row">
-            <div class="url-input-wrap">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1"/></svg>
-              <input id="sitemapUrl" name="sitemapUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/sitemap.xml" data-i18n-placeholder="sitemapPlaceholder" required>
+          <div class="direct-links-box">
+            <div class="direct-head">
+              <label for="directUrls" class="direct-urls-label" data-i18n="directUrlsLabel">أضف روابط</label>
+              <button id="loadExampleButton" class="button button-dark-ghost example-button" type="button" data-i18n="loadExample">جرّب بمثال</button>
+            </div>
+            <textarea id="directUrls" rows="5" placeholder="https://example.com/page-1&#10;https://example.com/page-2" data-i18n-placeholder="directUrlsPlaceholder"></textarea>
+            <small data-i18n="directUrlsHint">رابط واحد في كل سطر: TXT أو CSV أو JSON.</small>
+            <div class="direct-actions">
+              <button id="loadDirectUrls" class="button button-primary" type="button" data-i18n="loadDirectUrlsButton">إضافة الروابط</button>
+              <label class="button button-secondary file-label" for="directFile"><input id="directFile" type="file" accept=".txt,.csv,.json"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0 4 4m-4-4-4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="file-label-text" data-i18n="uploadFileButton">رفع ملف</span><span id="directFileName" class="file-name" hidden></span></label>
             </div>
           </div>
-          <p class="field-hint" data-i18n="sitemapHint">يدعم XML وفهارس الخرائط وملفات gzip.</p>
-          <button id="loadSitemapButton" class="button button-primary load-source-button" type="submit"><span data-i18n="loadSitemapButton">تحميل خريطة الموقع</span></button>
-          <div class="direct-links-box"><label for="directUrls" class="direct-urls-label" data-i18n="directUrlsLabel">روابط مباشرة</label><textarea id="directUrls" rows="5" placeholder="https://example.com/page-1&#10;https://example.com/page-2" data-i18n-placeholder="directUrlsPlaceholder"></textarea><div class="direct-actions"><button id="loadDirectUrls" class="button button-primary" type="button" data-i18n="loadDirectUrlsButton">إضافة الروابط</button><label class="button button-secondary file-label" for="directFile"><input id="directFile" type="file" accept=".txt,.csv,.json"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0 4 4m-4-4-4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="file-label-text" data-i18n="uploadFileButton">رفع ملف</span><span id="directFileName" class="file-name" hidden></span></label></div><small data-i18n="directUrlsHint">رابط واحد في كل سطر: TXT أو CSV أو JSON.</small></div>
+          <p class="privacy-note" data-i18n="privacyNote">كل حاجة بتشتغل داخل المتصفح، من غير أي خوادم وسيطة.</p>
+          <div class="sitemap-block">
+            <label for="sitemapUrl" data-i18n="sitemapLabel">رابط خريطة الموقع</label>
+            <div class="input-action-row">
+              <div class="url-input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1"/></svg>
+                <input id="sitemapUrl" name="sitemapUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/sitemap.xml" data-i18n-placeholder="sitemapPlaceholder" required>
+              </div>
+            </div>
+            <p class="field-hint" data-i18n="sitemapHint">يدعم XML وفهارس الخرائط وملفات gzip.</p>
+            <button id="loadSitemapButton" class="button button-primary load-source-button" type="submit"><span data-i18n="loadSitemapButton">تحميل خريطة الموقع</span></button>
+          </div>
           <p id="formError" class="form-error" role="alert"></p>
         </form>
-
       </section>
 
       <section id="conversionCard" class="card conversion-card" aria-labelledby="conversionTitle" data-wizard-step="2" hidden>

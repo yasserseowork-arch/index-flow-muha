@@ -192,7 +192,14 @@ var fallbackDictionary = {
   "retry": "إعادة المحاولة",
   "loadSitemapButton": "تحميل خريطة الموقع",
   "sourceIntro": "حدّد مصدر الروابط: خريطة موقع، ملف، أو لصق مباشر.",
-  "directUrlsLabel": "روابط مباشرة",
+  "directUrlsLabel": "أضف روابط",
+  "sourcePaste": "لصق مباشر",
+  "sourcePasteHint": "روابط",
+  "sourceFile": "رفع ملف",
+  "sourceFileHint": "txt · csv · json",
+  "sourceSitemap": "خريطة موقع",
+  "loadExample": "جرّب بمثال",
+  "privacyNote": "كل حاجة بتشتغل داخل المتصفح، من غير أي خوادم وسيطة.",
   "directUrlsPlaceholder": "https://example.com/page-1\nhttps://example.com/page-2",
   "loadDirectUrlsButton": "إضافة الروابط",
   "uploadFileButton": "رفع ملف",
@@ -273,6 +280,7 @@ var ui = {
   directFile: element("directFile"),
   directFileName: element("directFileName"),
   loadDirectUrls: element("loadDirectUrls"),
+  loadExampleButton: element("loadExampleButton"),
   loadSitemapButton: element("loadSitemapButton"),
   sitemapUrl: element("sitemapUrl"),
   formError: element("formError"),
@@ -1226,6 +1234,19 @@ async function ingestFile(file) {
 }
 function bindEvents() {
   ui.loadDirectUrls.addEventListener("click", () => void loadDirect());
+  ui.loadExampleButton.addEventListener("click", () => {
+    ui.directUrls.value = "https://example.com/page-1\nhttps://example.com/page-2\nhttps://example.com/page-3";
+    ui.directUrls.dispatchEvent(new Event("input"));
+    ui.directUrls.focus();
+  });
+  for (const card of document.querySelectorAll("[data-source]")) {
+    card.addEventListener("click", () => {
+      const source = card.dataset.source;
+      if (source === "file") ui.directFile.click();
+      else if (source === "sitemap") ui.sitemapUrl.focus();
+      else ui.directUrls.focus();
+    });
+  }
   ui.directUrls.addEventListener("input", () => renderWizard());
   ui.directFile.addEventListener("change", () => {
     const file = ui.directFile.files?.[0];
