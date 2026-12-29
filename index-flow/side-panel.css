@@ -1049,3 +1049,79 @@ footer {
   color: #909bad; font-size: 9.5px; line-height: 1.5; text-align: center;
 }
 .footer-credit { font-size: 10px; }
+
+/* ===== v1.34.6: airier spacing, smaller step heading, full grid background ===== */
+.bg-decor .grid {
+  background-image: linear-gradient(rgba(148, 163, 184, .12) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, .12) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+#appMain { gap: 16px; padding: 14px 14px 18px; }
+.step-panel { gap: 16px; }
+.step-head { gap: 4px; }
+.step-tag { font-size: 10px; padding: 2px 9px; }
+.step-head h2 { font-size: 16px; line-height: 1.35; }
+.step-head p { font-size: 11px; line-height: 1.6; }
+.step-panel:has(> .sticker-float) > .step-head { padding-inline-start: 64px; }
+.sticker-float { width: 54px; }
+
+.card { padding: 14px; }
+.card-head { gap: 10px; }
+.card-title { font-size: 13px; }
+.field-label { font-size: 12.5px; gap: 8px; }
+.field-hint { margin-top: 8px; font-size: 11px; line-height: 1.65; }
+.input-row { margin-top: 12px; gap: 8px; }
+.input-wrap input, .input-wrap textarea, textarea, .number-field input { min-height: 40px; padding: 9px 12px; }
+textarea { min-height: 80px; margin-top: 10px; }
+.links-head { margin-bottom: 2px; }
+.btn { min-height: 40px; padding: 0 14px; font-size: 12.5px; gap: 8px; }
+.btn-row { gap: 8px; margin-top: 12px; }
+.source-cards { gap: 8px; }
+.source-card { padding: 11px 8px; gap: 5px; }
+.stats-bar { gap: 8px; }
+.stat-cell { padding: 11px 12px; gap: 4px; }
+.conversion-card { gap: 10px; }
+.metric-chips { gap: 8px; }
+.add-more-panel { padding: 12px; gap: 10px; }
+
+.mode-grid { gap: 8px; }
+.mode-card { padding: 11px 8px; gap: 6px; }
+.mode-icon { width: 30px; height: 30px; }
+.mode-label { font-size: 12px; }
+.mode-sub { font-size: 10.5px; }
+.delay-card { gap: 14px; }
+.delay-presets { gap: 8px; margin-top: 2px; }
+.delay-preset { min-height: 34px; }
+.estimate-card { padding: 12px 14px; gap: 12px; }
+.automation-note { padding: 12px 14px; gap: 10px; }
+.automation-note ul { gap: 6px; }
+
+.hero-card { padding: 14px; gap: 12px; }
+.hero-text h2 { font-size: 15px; }
+.hero-text p { font-size: 11px; }
+.ring-wrap { width: 54px; height: 54px; }
+.progress-panel { gap: 6px; }
+.controls { gap: 8px; margin-top: 2px; }
+.controls .btn { min-height: 40px; }
+.dashboard-card { padding: 12px; gap: 10px; }
+.tiles { gap: 8px; }
+.tile { padding: 10px 4px; gap: 3px; }
+.tile strong { font-size: 14px; }
+.tile small { font-size: 9.5px; }
+
+.queue-card { gap: 12px; }
+.search { margin-top: 10px; }
+.chips { gap: 8px; }
+.fchip { min-height: 30px; padding: 0 12px; font-size: 11px; }
+.queue-list { gap: 10px; }
+.queue-item { padding: 12px; gap: 10px; }
+.queue-copy { gap: 6px; }
+.queue-meta { gap: 6px; }
+.log-card { gap: 10px; }
+.log-body { gap: 10px; }
+.log-entry { padding: 8px 10px; gap: 4px; }
+
+.action-bar { padding: 12px 14px; gap: 8px; }
+.action-bar .btn { min-height: 42px; }
+.input-wrap input, .search input { padding-inline-start: 36px; }
